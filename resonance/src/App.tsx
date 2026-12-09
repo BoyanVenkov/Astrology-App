@@ -20,6 +20,7 @@ import { OracleAI } from './components/OracleAI'
 import { Paywall } from './components/Paywall'
 import { PracticeLibrary } from './components/PracticeLibrary'
 import { PracticeSheet } from './components/PracticeSheet'
+import { ProWelcome } from './components/ProWelcome'
 import { Ritual } from './components/Ritual'
 import { Settings } from './components/Settings'
 import { SkyView } from './components/SkyView'
@@ -58,7 +59,7 @@ const SUB_PARENT: Record<Exclude<Sub, null>, TabKey | null> = {
   chart: 'sky',
   horoscope: 'sky',
   oracle: 'sky',
-  chakras: 'sky',
+  chakras: null,
   compat: 'sky',
   transits: 'sky',
   moon: 'sky',
@@ -108,6 +109,7 @@ function App() {
   const locale = useAppStore((s) => s.locale)
   const onboardingComplete = useAppStore((s) => s.onboardingComplete)
   const moodGateDay = useAppStore((s) => s.moodGateDay)
+  const proWelcomeSeen = useAppStore((s) => s.proWelcomeSeen)
   const hasMoodToday = useAppStore((s) =>
     s.moodLog.some((m) => m.day === localDayKey()),
   )
@@ -127,6 +129,10 @@ function App() {
   // to the home tab, else exit — otherwise the OS just kills the app outright.
   useEffect(() => {
     const handle = CapApp.addListener('backButton', () => {
+      if (isPro && !useAppStore.getState().proWelcomeSeen) {
+        useAppStore.getState().seeProWelcome()
+        return
+      }
       if (langOpen) {
         setLangOpen(false)
         return
@@ -165,7 +171,7 @@ function App() {
     return () => {
       void handle.then((h) => h.remove())
     }
-  }, [langOpen, authOpen, paywall, practiceOpen, ritual, sub, tab, origin])
+  }, [isPro, langOpen, authOpen, paywall, practiceOpen, ritual, sub, tab, origin])
 
   // Every screen change starts at the top — the page scrolls the window, so
   // without this a new screen opened at the previous one's scroll depth.
@@ -325,7 +331,6 @@ function App() {
             onOpenChart={() => push('chart')}
             onOpenHoroscope={() => push('horoscope')}
             onOpenOracle={() => push('oracle')}
-            onOpenChakras={() => push('chakras')}
             onOpenCompat={() => push('compat')}
             onOpenTransits={() => push('transits')}
             onOpenMoon={() => push('moon')}
@@ -355,6 +360,7 @@ function App() {
           onUpgrade={openPaywall}
           onLibrary={() => push('library')}
           onStones={() => push('stones')}
+          onChakras={() => push('chakras')}
         />
       )}
 
@@ -374,6 +380,10 @@ function App() {
       )}
 
       {langOpen && <LanguageSheet onClose={() => setLangOpen(false)} />}
+
+      {/* once, the first time Pro is active (a fresh purchase, or a subscriber's first launch of
+          this version): a thank-you, and what's now open */}
+      {isPro && !proWelcomeSeen && !paywall && !authOpen && <ProWelcome />}
     </>
   )
 }
@@ -384,6 +394,7 @@ function PracticeLauncher(props: {
   onUpgrade: (reason?: string) => void
   onLibrary: () => void
   onStones: () => void
+  onChakras: () => void
 }) {
   const prescription = usePrescription()
   return <PracticeSheet prescription={prescription} {...props} />

@@ -7,10 +7,8 @@ import {
   useT,
 } from '../lib/i18n'
 import { planetSymbol } from '../data/esoteric'
-import { chakraFieldSummary, useChakraField } from '../lib/chakraField'
 import { useEntitlements } from '../lib/premium'
 import { QuickHoroscope } from './QuickHoroscope'
-import { ChakraBody } from './ChakraBody'
 import { FeatureRow } from './FeatureRow'
 import artCompass from '../assets/art/icon-compass.webp'
 import artMoon from '../assets/art/icon-moon.webp'
@@ -24,7 +22,6 @@ interface SkyViewProps {
   onOpenChart: () => void
   onOpenHoroscope: () => void
   onOpenOracle: () => void
-  onOpenChakras: () => void
   onOpenCompat: () => void
   onOpenTransits: () => void
   onOpenMoon: () => void
@@ -36,7 +33,6 @@ export function SkyView({
   onOpenChart,
   onOpenHoroscope,
   onOpenOracle,
-  onOpenChakras,
   onOpenCompat,
   onOpenTransits,
   onOpenMoon,
@@ -44,7 +40,6 @@ export function SkyView({
 }: SkyViewProps) {
   const t = useT()
   const { isPro } = useEntitlements()
-  const chakraField = useChakraField()
   const transit = useAppStore((s) => s.transit)
   const chakra = useAppStore((s) => s.chakra)
   const aspects = useAppStore((s) => s.aspects)
@@ -93,32 +88,6 @@ export function SkyView({
           isPro ? onOpenHoroscope : () => onUpgrade(t('sky.reasonHoroscope'))
         }
       />
-
-      {/* chakra field — full-width feature row, the live column rendered as premium art */}
-      <button
-        type="button"
-        onClick={onOpenChakras}
-        className="glass-panel card-press animate-rise-in flex items-center gap-4 p-4 text-start"
-      >
-        <span
-          className="relative grid h-24 w-14 shrink-0 place-items-center"
-          style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.5)) drop-shadow(0 0 14px var(--rz-gold-glow))' }}
-        >
-          <ChakraBody field={chakraField} size={56} className="pointer-events-none" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="eyebrow">{t('sky.chakraField')}</span>
-          <span className="mt-1 block font-serif text-xl leading-tight text-white">
-            {chakraFieldSummary(chakraField, t)}
-          </span>
-          <span className="mt-0.5 block text-[0.8rem] text-haze-300">
-            {t('sky.chakraFieldSub')}
-          </span>
-        </span>
-        <span className="shrink-0 self-center" style={{ color: 'var(--rz-gold)' }}>
-          ›
-        </span>
-      </button>
 
       <div className="flex flex-col gap-3">
         <FeatureRow

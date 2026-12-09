@@ -141,6 +141,7 @@ const createSession = (): ResonanceSession & SkyState => {
     // non-English users are meant to pick their language, not auto-detection
     locale: 'en',
     langHintSeen: false,
+    proWelcomeSeen: false,
     oracleReading: null,
     pronounGender: 'unspecified',
   }
@@ -185,6 +186,8 @@ interface ResonanceActions {
   setLocale: (locale: Locale) => void
   /** Dismiss the Welcome-gate language-hint callout. */
   dismissLangHint: () => void
+  /** Mark the one-time Pro welcome as shown. */
+  seeProWelcome: () => void
   /** Set the grammatical-gender hint used by the AI Horoscope in gendered languages. */
   setPronounGender: (g: ResonanceSession['pronounGender']) => void
   /** Cache the latest Oracle AI reading. */
@@ -315,6 +318,7 @@ export const useAppStore = create<AppStore>()(
       setLocale: (locale) => set({ locale }),
 
       dismissLangHint: () => set({ langHintSeen: true }),
+      seeProWelcome: () => set({ proWelcomeSeen: true }),
 
       setPronounGender: (pronounGender) => set({ pronounGender }),
 
@@ -371,6 +375,7 @@ export const useAppStore = create<AppStore>()(
           authSkipped: state.authSkipped,
           locale: state.locale,
           langHintSeen: state.langHintSeen,
+          proWelcomeSeen: state.proWelcomeSeen,
           oracleReading: state.oracleReading,
           pronounGender: state.pronounGender,
           completedSessions: state.completedSessions + 1,
@@ -413,6 +418,7 @@ export const useAppStore = create<AppStore>()(
         authSkipped: state.authSkipped,
         locale: state.locale,
         langHintSeen: state.langHintSeen,
+        proWelcomeSeen: state.proWelcomeSeen,
         oracleReading: state.oracleReading,
         pronounGender: state.pronounGender,
       }),

@@ -4,6 +4,8 @@ import { useT } from '../lib/i18n'
 import { YOGA_FLOWS } from '../lib/yoga'
 import { TodaysPractice } from './TodaysPractice'
 import { GemArt } from './ui'
+import { ChakraBody } from './ChakraBody'
+import { chakraFieldSummary, useChakraField } from '../lib/chakraField'
 import { ChevronIcon, PlayIcon } from './icons'
 import { crystalName } from '../lib/crystals'
 import { primaryPreset, type Prescription } from '../lib/prescription'
@@ -15,8 +17,10 @@ interface PracticeSheetProps {
   onRitual: (launch: RitualPreset) => void
   onUpgrade: (reason?: string) => void
   onLibrary: () => void
-  /** The stones for today's work — the Practice section's third home. */
+  /** The stones for today's work. */
   onStones: () => void
+  /** The chakra field — the seven centres, and what to work on (moved here from the Sky). */
+  onChakras: () => void
 }
 
 function Row({
@@ -53,7 +57,9 @@ export function PracticeSheet({
   onUpgrade,
   onLibrary,
   onStones,
+  onChakras,
 }: PracticeSheetProps) {
+  const chakraField = useChakraField()
   const t = useT()
   const stone = prescription.stones[0]
   const doneToday = useAppStore(
@@ -108,6 +114,16 @@ export function PracticeSheet({
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
+          <Row
+            title={t('sky.chakraField')}
+            sub={chakraFieldSummary(chakraField, t)}
+            leading={
+              <span className="grid h-10 w-9 shrink-0 place-items-center">
+                <ChakraBody field={chakraField} size={28} className="pointer-events-none" />
+              </span>
+            }
+            onClick={onChakras}
+          />
           <Row
             title={t('tp.fullLibrary')}
             sub={`${t('tp.librarySub')} · ${t('yoga.flowCount', { n: Object.keys(YOGA_FLOWS).length })}`}

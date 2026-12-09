@@ -453,6 +453,8 @@ export interface ResonanceSession {
   locale: Locale
   /** True once the Welcome-gate language-hint callout has been dismissed. */
   langHintSeen: boolean
+  /** True once the one-time "Welcome to Resonance Pro" moment has been shown. */
+  proWelcomeSeen: boolean
   /** The last Oracle AI reading generated, cached so revisiting the tab doesn't lose it. */
   oracleReading: OracleReadingCache | null
   /**

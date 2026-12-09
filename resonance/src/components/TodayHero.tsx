@@ -197,7 +197,8 @@ export function TodayHero({
         </h1>
         <p
           className="mt-3 max-w-[34rem] font-serif text-[1.15rem] leading-snug text-[#f1e3bf] md:text-[1.4rem] lg:text-[1.55rem]"
-          style={{ textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}
+          // the day's chakra hue, as a soft halo behind the focus line
+          style={{ textShadow: '0 2px 18px rgba(0,0,0,0.9), 0 0 26px var(--rz-glow)' }}
         >
           {headline}
         </p>

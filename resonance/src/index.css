@@ -40,6 +40,10 @@
     --rz-gold: #e8c274;
     --rz-gold-lo: #b9862f;
     --rz-gold-glow: rgba(232, 194, 116, 0.38);
+    /* the quiet pair beside the gold: warm ivory for content, moonlight lilac for labels and
+       secondary marks — so gold is left to mean "you can act on this" */
+    --rz-ivory: #f3ecdc;
+    --rz-lilac: #b9a9ff;
   }
 
   /* One visible, consistent keyboard focus ring across the whole app. */
@@ -228,6 +232,17 @@
   text-transform: uppercase;
   letter-spacing: 0.17em;
   color: rgb(184 195 224 / 0.96);
+}
+
+/* A card's own label — sentence case in moonlight lilac, calmer than spaced capitals. */
+@utility widget-label {
+  font-family:
+    'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--rz-lilac);
 }
 
 /* The screen-identity label — top of a screen, next to the title. Gold, the

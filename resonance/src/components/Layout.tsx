@@ -71,7 +71,7 @@ type TabDef = { key: TabKey; labelKey: MessageKey; Icon: Icon }
 const TABS: TabDef[] = [
   { key: 'today', labelKey: 'nav.today', Icon: DashboardIcon },
   { key: 'sky', labelKey: 'nav.sky', Icon: SkyIcon },
-  { key: 'tarot', labelKey: 'nav.tarot', Icon: TarotIcon },
+  { key: 'tarot', labelKey: 'nav.readings', Icon: TarotIcon },
   { key: 'you', labelKey: 'nav.you', Icon: YouIcon },
 ]
 const BOTTOM_LEFT = TABS.slice(0, 2)
@@ -99,7 +99,6 @@ const SIDEBAR: { titleKey?: MessageKey; items: SideItem[] }[] = [
       { kind: 'sub', key: 'chart', labelKey: 'sky.tileChart', Icon: CompassIcon },
       { kind: 'sub', key: 'transits', labelKey: 'sky.tileTransits', Icon: OrbitIcon },
       { kind: 'sub', key: 'moon', labelKey: 'sky.tileMoon', Icon: MoonIcon },
-      { kind: 'sub', key: 'chakras', labelKey: 'sky.chakraField', Icon: ChakraIcon },
       { kind: 'sub', key: 'compat', labelKey: 'sky.tileCompat', Icon: RingsIcon, pro: true },
       { kind: 'sub', key: 'oracle', labelKey: 'sky.tileOracle', Icon: OracleIcon },
     ],
@@ -108,6 +107,7 @@ const SIDEBAR: { titleKey?: MessageKey; items: SideItem[] }[] = [
     titleKey: 'nav.secPractice',
     items: [
       { kind: 'practice', key: 'practice', labelKey: 'tp.today', Icon: SparkIcon },
+      { kind: 'sub', key: 'chakras', labelKey: 'sky.chakraField', Icon: ChakraIcon },
       { kind: 'sub', key: 'library', labelKey: 'tp.fullLibrary', Icon: BreathIcon },
       { kind: 'sub', key: 'stones', labelKey: 'sky.tileStones', Icon: ApothecaryIcon },
     ],
@@ -115,7 +115,7 @@ const SIDEBAR: { titleKey?: MessageKey; items: SideItem[] }[] = [
   {
     titleKey: 'nav.secDivination',
     items: [
-      { kind: 'tab', key: 'tarot', labelKey: 'nav.tarot', Icon: TarotIcon },
+      { kind: 'tab', key: 'tarot', labelKey: 'nav.readings', Icon: TarotIcon },
       { kind: 'sub', key: 'runes', labelKey: 'rune.eyebrow', Icon: RuneIcon },
     ],
   },
@@ -360,6 +360,24 @@ function StoneOfDay({
   )
 }
 
+/** A subscriber's mark — a small gold crest beside the lockup, so Pro is felt, not just bought. */
+function ProCrest({ className = '' }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#1a1206] ${className}`}
+      style={{
+        background:
+          'linear-gradient(180deg, var(--rz-gold-hi) 0%, var(--rz-gold) 50%, var(--rz-gold-lo) 100%)',
+        boxShadow:
+          'inset 0 1px 0 rgba(255,255,255,0.55), 0 0 18px -4px var(--rz-gold-glow), 0 4px 10px -4px rgba(0,0,0,0.6)',
+      }}
+    >
+      <SparkIcon className="h-3.5 w-3.5" />
+      Pro
+    </span>
+  )
+}
+
 /** Top-right controls on wide screens — settings + the profile medallion. */
 function TopBar({
   onSettings,
@@ -429,7 +447,7 @@ export function Layout({
   // its own is showing (Fasting lights Moon, its parent)
   const litSub = sub === 'fasting' ? 'moon' : sub
   // the Practice section's screens light the orb on the phone dock
-  const practiceActive = sub === 'library' || sub === 'stones'
+  const practiceActive = sub === 'library' || sub === 'stones' || sub === 'chakras'
   // each section's own place behind the content (Today has its moon hero)
   const scene: SceneKey | null = practiceActive
     ? 'practice'
@@ -567,8 +585,9 @@ export function Layout({
         <div style={{ height: 'env(safe-area-inset-top)' }} aria-hidden />
         {onSettings ? (
           <>
-            {/* phone header — lockup centred, gear on the end */}
+            {/* phone header — Pro crest on the start, lockup centred, gear on the end */}
             <div className="flex items-center justify-center px-3 py-3 md:hidden">
+              {isPro && <ProCrest className="absolute start-3" />}
               <ResonanceLockup />
               <button
                 type="button"

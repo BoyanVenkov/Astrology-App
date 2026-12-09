@@ -136,13 +136,14 @@ export function TodaysPractice({
             className={`card-press relative flex min-w-0 flex-col items-center gap-2 px-1 pt-1 ${o.locked ? 'opacity-60' : ''}`}
           >
             <span className="relative mb-0.5 grid h-[4.5rem] w-[4.5rem] place-items-center">
+              {/* today's pick glows in the day's own chakra hue */}
               {showAccent && (
                 <span
                   aria-hidden
                   className="absolute h-16 w-16 rounded-full blur-xl"
                   style={{
-                    background: 'radial-gradient(circle, var(--rz-gold) 0%, transparent 72%)',
-                    opacity: 0.55,
+                    background: 'radial-gradient(circle, var(--rz-hue) 0%, transparent 72%)',
+                    opacity: 0.7,
                   }}
                 />
               )}
@@ -161,16 +162,18 @@ export function TodaysPractice({
                 <LockIcon className="absolute end-0 top-0 h-3.5 w-3.5 text-haze-400" />
               )}
             </span>
-            {/* four across: a smaller, tighter label so the longest (МЕДИТИРАЙ, FREQUENCY) fit whole */}
+            {/* sentence case, not spaced capitals — calmer, and the longest (Медитирай,
+                Frequency) fit whole four across */}
             <span
-              className={`eyebrow max-w-full text-center leading-tight [overflow-wrap:anywhere] ${
-                options.length > 3 ? '!text-[0.6rem] !tracking-[0.05em]' : ''
+              className={`max-w-full text-center font-semibold leading-tight [overflow-wrap:anywhere] ${
+                options.length > 3 ? 'text-[0.78rem]' : 'text-[0.85rem]'
               }`}
+              style={{ color: showAccent ? 'var(--rz-ivory)' : 'rgb(214 220 238 / 0.92)' }}
             >
               {o.label}
             </span>
             {/* dir="auto": "4·7·8" and "396 Hz" stay left-to-right in Arabic; "5 دقيقة" stays right-to-left */}
-            <span dir="auto" className="data text-sm text-haze-200">{o.sub}</span>
+            <span dir="auto" className="data text-[0.8rem] text-haze-300">{o.sub}</span>
           </button>
         )
       })}
