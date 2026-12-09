@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import heroWide from '../assets/art/hero-today-wide.webp'
 import heroTall from '../assets/art/hero-today-tall.webp'
 
@@ -54,9 +54,10 @@ function Constellation({
 /**
  * The Today hero — a cinematic plate. A Gemini-rendered night scene (giant
  * Moon over a mountain sea, a meditator on the rock) is brought to life in
- * code: a slow camera push, moonlight breathing, two orbital rings turning
- * around the Moon in opposite directions, constellations twinkling, and the
- * day's real transit glyphs drifting on the rings. All motion is CSS, so
+ * code: a slow camera push, two orbital rings turning around the Moon in
+ * opposite directions, and constellations that twinkle a few times as the
+ * screen opens. The motion runs only while the hero is on screen (scroll past
+ * it and it holds still, so the GPU can rest), all of it is CSS, and
  * `prefers-reduced-motion` stills every bit of it.
  */
 export function TodayHero({
@@ -66,8 +67,21 @@ export function TodayHero({
   glyphs,
   mantra,
 }: TodayHeroProps) {
+  const ref = useRef<HTMLElement>(null)
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <section className="animate-bloom-in relative isolate -mx-2 overflow-hidden rounded-[1.75rem] border border-white/[0.09] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] md:mx-0 md:rounded-[2rem]">
+    <section
+      ref={ref}
+      className={`${onScreen ? '' : 'rz-hold'} animate-bloom-in relative isolate -mx-2 overflow-hidden rounded-[1.75rem] border border-white/[0.09] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] md:mx-0 md:rounded-[2rem]`}
+    >
       {/* ---- the plate ---- */}
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#05060f]">
         <img
@@ -81,12 +95,13 @@ export function TodayHero({
           className="animate-ken-burns absolute inset-0 hidden h-full w-full object-cover object-[50%_45%] md:block"
         />
 
-        {/* moonlight — a warm breathing bloom sitting on the Moon */}
+        {/* moonlight — a warm, still bloom sitting on the Moon (plain alpha: a blend mode
+            here would be re-composited every frame of the camera push under it) */}
         <span
-          className="animate-moon-breathe absolute left-1/2 top-[47%] h-[46%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen md:top-[51%] md:h-[62%] md:w-[34%]"
+          className="absolute left-1/2 top-[47%] h-[46%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full md:top-[51%] md:h-[62%] md:w-[34%]"
           style={{
             background:
-              'radial-gradient(closest-side, rgba(255,220,160,0.32), rgba(232,194,116,0.12) 55%, transparent 80%)',
+              'radial-gradient(closest-side, rgba(255,220,160,0.2), rgba(232,194,116,0.07) 55%, transparent 80%)',
           }}
         />
 
@@ -139,18 +154,16 @@ export function TodayHero({
           points={[[10, 20], [34, 40], [60, 32], [78, 64], [94, 80]]}
         />
 
-        {/* the day's players, drifting near the rings */}
+        {/* the day's players, resting near the rings */}
         {glyphs.slice(0, 3).map((g, i) => (
           <span
             key={`${g}-${i}`}
-            className="animate-float-slow absolute font-serif text-[1.35rem] text-[#f3dca4] md:text-[1.6rem]"
+            className="absolute font-serif text-[1.35rem] text-[#f3dca4] md:text-[1.6rem]"
             style={{
               top: ['30%', '24%', '58%'][i],
               insetInlineStart: ['14%', '80%', '84%'][i],
               opacity: 0.6,
               textShadow: '0 0 14px rgba(232,194,116,0.6)',
-              animationDelay: `${i * 1.3}s`,
-              animationDuration: `${7 + i}s`,
             }}
           >
             {g}

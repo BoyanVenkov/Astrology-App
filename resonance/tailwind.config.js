@@ -145,10 +145,6 @@ export default {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
-        'float-slow': {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-6px)' },
-        },
         'aura-orbit': {
           from: { transform: 'rotate(0deg)' },
           to: { transform: 'rotate(360deg)' },
@@ -186,24 +182,6 @@ export default {
           from: { opacity: '0', transform: 'translateY(16px) scale(0.96)' },
           to: { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
-        /* a slow, wide wander — ambient background orbs */
-        drift: {
-          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
-          '33%': { transform: 'translate(14px, -18px) scale(1.06)' },
-          '66%': { transform: 'translate(-10px, 10px) scale(0.97)' },
-        },
-        /* a slow continuous bob — unrevealed tarot cards / rune stones,
-           inviting a tap the way a floating object invites a touch */
-        'card-float': {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-8px)' },
-        },
-        /* one equalizer bar in a frequency visualizer — stack several with
-           staggered animation-delay for the full wave */
-        'wave-bar': {
-          '0%, 100%': { transform: 'scaleY(0.35)' },
-          '50%': { transform: 'scaleY(1)' },
-        },
         /* the hero photograph's slow camera push — a living still */
         'ken-burns': {
           '0%': { transform: 'scale(1.03) translate3d(0, 0, 0)' },
@@ -237,16 +215,12 @@ export default {
         'yoga-breathe': 'yoga-breathe 6s ease-in-out infinite',
         'aura-orbit': 'aura-orbit 44s linear infinite',
         shimmer: 'shimmer 6s linear infinite',
-        'float-slow': 'float-slow 7s ease-in-out infinite',
         twinkle: 'twinkle 5s ease-in-out infinite',
         hum: 'hum 5s ease-in-out infinite',
         'rise-in': 'rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
         'freq-ring': 'freq-ring 6s ease-out infinite',
         'card-shuffle': 'card-shuffle 0.6s ease-in-out infinite',
         'bloom-in': 'bloom-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
-        drift: 'drift 16s ease-in-out infinite',
-        'card-float': 'card-float 4.5s ease-in-out infinite',
-        'wave-bar': 'wave-bar 1.1s ease-in-out infinite',
         flicker: 'flicker 2.6s ease-in-out infinite',
         'ken-burns': 'ken-burns 38s ease-in-out infinite alternate',
         'moon-breathe': 'moon-breathe 9s ease-in-out infinite',

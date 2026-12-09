@@ -344,7 +344,7 @@ function StoneOfDay({
         <GemArt
           name={stone.name}
           color={stone.color}
-          className="animate-card-float h-14 w-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.55)]"
+          className="h-14 w-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.55)]"
         />
       </span>
       <span className="min-w-0 flex-1">
@@ -538,12 +538,12 @@ export function Layout({
       {!navHidden && (
         <nav
           aria-label="Resonance"
-          className={`fixed inset-y-0 start-0 z-30 hidden flex-col border-e border-white/[0.08] py-4 backdrop-blur-2xl transition-[width] duration-300 ease-resonance md:flex ${railW} ${fullW} ${
+          className={`fixed inset-y-0 start-0 z-30 hidden flex-col border-e border-white/[0.08] py-4 transition-[width] duration-300 ease-resonance md:flex ${railW} ${fullW} ${
             collapsed ? 'px-2' : 'px-2 lg:px-3.5'
           }`}
           style={{
             background:
-              'linear-gradient(180deg, rgba(10,13,32,0.9) 0%, rgba(4,5,14,0.96) 100%)',
+              'linear-gradient(180deg, #0b0e22 0%, #05060f 100%)',
             boxShadow: '1px 0 0 rgba(232,194,116,0.05), 24px 0 60px -40px rgba(0,0,0,0.9)',
             paddingTop: 'max(1.1rem, env(safe-area-inset-top))',
           }}
@@ -613,13 +613,15 @@ export function Layout({
       </div>
 
       {/* ---- floating tab dock (phone / small tablet) ---- */}
+      {/* a solid fill, not a live backdrop blur: a blur fixed over the scrolling page is
+          recomputed by the GPU on every scroll frame, the largest single cost on Today */}
       {!navHidden && (
         <nav
-          className="fixed inset-x-3 z-30 mx-auto max-w-[27rem] rounded-[1.75rem] border border-white/[0.12] backdrop-blur-2xl md:hidden"
+          className="fixed inset-x-3 z-30 mx-auto max-w-[27rem] rounded-[1.75rem] border border-white/[0.12] md:hidden"
           style={{
             bottom: 'calc(0.75rem + env(safe-area-inset-bottom))',
             background:
-              'linear-gradient(180deg, rgba(10,14,32,0.88) 0%, rgba(4,5,14,0.96) 100%)',
+              'linear-gradient(180deg, #0b0f22 0%, #05060f 100%)',
             boxShadow:
               '0 1px 0 0 rgba(255,255,255,0.07) inset, 0 20px 46px -16px rgba(0,0,0,0.75), 0 0 32px -14px var(--rz-gold-glow)',
           }}

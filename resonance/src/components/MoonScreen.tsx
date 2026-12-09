@@ -126,7 +126,7 @@ export function MoonScreen({ onBack, onOpenFasting }: MoonScreenProps) {
             <MoonPhaseArt
               illumination={moonNow.illumination}
               angle={moonNow.angle}
-              className="animate-float-slow relative block aspect-square w-full drop-shadow-[0_0_30px_rgba(255,226,170,0.35)]"
+              className="relative block aspect-square w-full drop-shadow-[0_0_30px_rgba(255,226,170,0.35)]"
             />
           </span>
 

@@ -65,7 +65,7 @@ function MeetingSpheres({
       <img
         src={artSpheres}
         alt=""
-        className="animate-float-slow relative w-full"
+        className="relative w-full"
         style={{ filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.55))' }}
       />
     </div>

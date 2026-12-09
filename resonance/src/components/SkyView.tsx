@@ -65,12 +65,11 @@ export function SkyView({
           <img
             src={artWaveMesh}
             alt=""
-            className="animate-drift absolute -left-[30%] -top-[20%] w-[160%] max-w-none opacity-60 mix-blend-screen"
-            style={{ animationDuration: '32s' }}
+            className="absolute -left-[30%] -top-[20%] w-[160%] max-w-none opacity-60 mix-blend-screen"
           />
           <span
-            className="animate-drift absolute end-[6%] top-[-6%] h-32 w-32 rounded-full opacity-35 blur-3xl"
-            style={{ background: 'var(--rz-gold)', animationDuration: '20s' }}
+            className="absolute end-[6%] top-[-6%] h-32 w-32 rounded-full opacity-35 blur-3xl"
+            style={{ background: 'var(--rz-gold)' }}
           />
         </div>
         <header className="animate-bloom-in px-1">

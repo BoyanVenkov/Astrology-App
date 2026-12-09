@@ -151,7 +151,7 @@ export function Horoscope({ onBack, onRitual, onUpgrade }: HoroscopeProps) {
           src={artHoroscope}
           alt=""
           aria-hidden
-          className="animate-card-float pointer-events-none absolute -end-4 -top-4 h-28 w-28 object-contain opacity-80"
+          className="pointer-events-none absolute -end-4 -top-4 h-28 w-28 object-contain opacity-80"
         />
         <GlyphBadge glyph={planetSymbol(transit.body)} size={44} />
         {lead && (

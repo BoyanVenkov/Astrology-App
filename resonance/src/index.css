@@ -71,9 +71,22 @@
     font-weight: 400;
     line-height: 1.5;
     color: rgb(233 237 250 / 0.92);
-    /* Celestial Luxury — deep cosmic obsidian, a nebula glow in the day's hue
-       drifting over a vertical void gradient. The Starfield canvas sits
-       behind this at -z-20; this is the colour wash above it. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+  }
+
+  /* Celestial Luxury — deep cosmic obsidian, a nebula glow in the day's hue over a vertical
+     void gradient, pinned to the screen. A fixed layer of its own rather than
+     `background-attachment: fixed`, which makes the browser repaint the body on every scroll
+     frame; this one the GPU just leaves in place. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background:
       radial-gradient(
         ellipse 95% 55% at 50% -12%,
@@ -91,11 +104,6 @@
         transparent 60%
       ),
       linear-gradient(180deg, #0f0c1b 0%, #0a0915 55%, #080811 100%);
-    background-attachment: fixed;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    font-synthesis: none;
   }
 
   h1,
@@ -347,7 +355,9 @@
   }
 }
 
-/* Frosted glass over imagery — the hero's mantra plate and secondary CTA. */
+/* Smoked glass over imagery — the hero's mantra plate, back buttons. A tinted fill, no live
+   backdrop blur: the build only ever emitted the -webkit- form, which Android's WebView
+   ignores, so this is exactly how it has always looked on a phone — minus the dead weight. */
 @utility glass-veil {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(
@@ -355,8 +365,6 @@
     rgba(16, 20, 44, 0.42) 0%,
     rgba(8, 10, 26, 0.58) 100%
   );
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.1) inset,
     0 18px 40px -20px rgba(0, 0, 0, 0.8);
@@ -505,30 +513,37 @@
   max-width: 42rem;
 }
 
-/* Settle (Layout root): on the browsing screens the looping decoration — floating cards, orbiting
-   and breathing auras, pulses, twinkles — plays a few cycles after a screen opens, then rests.
-   Dozens of never-ending, mostly filtered animations were the main cause of scroll jank on
-   phones. The hero's slow zoom and breathing moon stay alive; practice sessions render outside
-   the Layout and keep every animation they need. */
+/* Settle (Layout root): on the browsing screens the looping decoration — breathing auras,
+   pulses, twinkles, the moon glows, the tarot card's foil sheen — plays twice as a screen opens,
+   then rests. Never-ending, mostly filtered animations were the main cause of scroll jank on
+   phones: every one keeps the GPU drawing 60 frames a second even when nothing is touched.
+   What keeps moving is the Today hero (slow camera push, orbit rings — paused once it's
+   scrolled off, see `.rz-hold`) and the Moon screen's landscape. Practice sessions render
+   outside the Layout and keep every animation they need. */
 .rz-settle :is(
-  .animate-aura-orbit, .animate-aura-breathe,
-  .animate-pulse-glow, .animate-flicker, .animate-freq-ring, .animate-twinkle
+  .animate-aura-breathe, .animate-pulse-glow, .animate-flicker,
+  .animate-freq-ring, .animate-twinkle, .animate-moon-breathe, .animate-shimmer, .animate-hum
 ) {
-  animation-iteration-count: 3;
+  animation-iteration-count: 2;
 }
-/* The bobbing icons (widgets, card art, the sidebar stone) are simply still — the cheapest
-   decoration is the one that doesn't move, and they read just as well at rest. */
-.rz-settle :is(.animate-card-float, .animate-float-slow) {
-  animation: none;
+/* The aura's orbiting motes turn once every 44s — two turns would keep them redrawing for a
+   minute and a half. A third of a turn (~15s), and they rest where they stopped. */
+.rz-settle .animate-aura-orbit {
+  animation-iteration-count: 0.35;
+  animation-fill-mode: forwards;
+}
+
+/* The Today hero, scrolled out of view: its motion holds still until it's back. */
+.rz-hold :is(.animate-ken-burns, .animate-orbit-slow, .animate-orbit-slow-rev, .animate-twinkle) {
+  animation-play-state: paused;
 }
 
 /* Scroll calm (lib/scrollCalm.ts): looping decoration pauses mid-scroll and
    resumes from the same frame when the page settles. */
 .is-scrolling :is(
   .animate-ken-burns, .animate-moon-breathe, .animate-orbit-slow, .animate-orbit-slow-rev,
-  .animate-twinkle, .animate-float-slow, .animate-card-float, .animate-aura-breathe,
-  .animate-aura-orbit, .animate-pulse-glow, .animate-drift, .animate-freq-ring,
-  .animate-hum, .animate-shimmer, .animate-flicker
+  .animate-twinkle, .animate-aura-breathe, .animate-aura-orbit, .animate-pulse-glow,
+  .animate-freq-ring, .animate-hum, .animate-shimmer, .animate-flicker
 ) {
   animation-play-state: paused !important;
 }

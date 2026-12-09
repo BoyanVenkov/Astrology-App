@@ -29,11 +29,10 @@ export function FeatureRow({
           src={art}
           alt=""
           aria-hidden
-          className={`animate-card-float h-[5.5rem] w-[5.5rem] object-contain ${tilt}`}
+          className={`h-[5.5rem] w-[5.5rem] object-contain ${tilt}`}
           style={{
             filter:
               'drop-shadow(0 8px 12px rgba(0,0,0,0.5)) drop-shadow(0 0 12px var(--rz-gold-glow))',
-            animationDelay: `${0.1 + index * 0.08}s`,
           }}
         />
       </span>

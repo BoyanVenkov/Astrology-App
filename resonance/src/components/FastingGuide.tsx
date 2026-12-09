@@ -79,7 +79,7 @@ export function FastingGuide({ onBack }: FastingGuideProps) {
         <MoonPhaseArt
           illumination={moon.illumination}
           angle={moon.angle}
-          className="animate-float-slow pointer-events-none absolute -end-3 -top-3 h-24 w-24 opacity-90 drop-shadow-[0_0_24px_rgba(255,226,170,0.3)]"
+          className="pointer-events-none absolute -end-3 -top-3 h-24 w-24 opacity-90 drop-shadow-[0_0_24px_rgba(255,226,170,0.3)]"
         />
         <div className="relative flex items-center gap-3 pe-24">
           <p className="eyebrow" style={{ color: 'var(--rz-gold)' }}>{t('scr.fast.today')}</p>

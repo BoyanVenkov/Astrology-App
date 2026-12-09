@@ -1,6 +1,6 @@
 /**
  * Scroll calm — while the page is scrolling, every looping decorative
- * animation (drifting art, breathing glows, orbit rings, twinkles, the star
+ * animation (breathing glows, orbit rings, twinkles, the hero camera push, the star
  * canvas) holds still, and resumes from the same frame ~180ms after the last
  * scroll event.
  *

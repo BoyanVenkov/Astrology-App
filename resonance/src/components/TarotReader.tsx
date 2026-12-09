@@ -83,7 +83,7 @@ function CardSlot({
       aria-label={faceUp ? cardText(drawn.card, t).name : t('tr.turnCard')}
     >
       {/* float layer — a CSS keyframe animation, untouched by the tilt below */}
-      <div className={faceUp ? '' : 'animate-card-float'}>
+      <div>
         {/* tilt layer — instant pointer-driven transform, separate element so
             it never fights the flip's own 0.7s transition below */}
         <div
@@ -296,12 +296,11 @@ export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps
             <img
               src={artWaveMesh}
               alt=""
-              className="animate-drift absolute -left-[30%] -top-[30%] w-[160%] max-w-none opacity-55 mix-blend-screen"
-              style={{ animationDuration: '32s' }}
+              className="absolute -left-[30%] -top-[30%] w-[160%] max-w-none opacity-55 mix-blend-screen"
             />
             <span
-              className="animate-drift absolute start-[10%] top-[10%] h-36 w-36 rounded-full opacity-35 blur-3xl"
-              style={{ background: 'var(--rz-gold)', animationDuration: '20s' }}
+              className="absolute start-[10%] top-[10%] h-36 w-36 rounded-full opacity-35 blur-3xl"
+              style={{ background: 'var(--rz-gold)' }}
             />
           </div>
           <header className="animate-bloom-in px-1 pb-2">

@@ -93,11 +93,10 @@ function Widget({
           src={art}
           alt=""
           aria-hidden
-          className="animate-card-float pointer-events-none absolute -end-3 -top-3 h-24 w-24 object-contain opacity-90 transition-transform duration-500 group-hover:scale-110 md:h-28 md:w-28"
+          className="pointer-events-none absolute -end-3 -top-3 h-24 w-24 object-contain opacity-90 transition-transform duration-500 group-hover:scale-110 md:h-28 md:w-28"
           style={{
             filter:
               'drop-shadow(0 12px 18px rgba(0,0,0,0.6)) drop-shadow(0 0 16px rgba(232,194,116,0.25))',
-            animationDelay: `${delay / 200}s`,
           }}
         />
       )}
@@ -545,7 +544,7 @@ export function Dashboard({
               <GemArt
                 name={heroStone.name}
                 color={heroStone.color}
-                className="animate-card-float h-20 w-20 md:h-24 md:w-24"
+                className="h-20 w-20 md:h-24 md:w-24"
               />
             )
           }
