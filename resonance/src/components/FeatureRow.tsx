@@ -43,7 +43,7 @@ export function FeatureRow({
         </span>
         <span className="block text-xs text-haze-300">{sub}</span>
       </span>
-      <ChevronIcon className="h-4 w-4 shrink-0 self-center -scale-x-100 text-[color:var(--rz-gold)] rtl:scale-x-100" />
+      <ChevronIcon className="h-4 w-4 shrink-0 self-center -scale-x-100 text-[color:var(--rz-lilac)] opacity-70 rtl:scale-x-100" />
     </button>
   )
 }

@@ -82,7 +82,7 @@ export function QuickHoroscope({
       <button
         type="button"
         onClick={onOpenFull}
-        className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-gold-300 active:text-gold-100"
+        className="mt-3 text-[0.82rem] font-semibold text-[color:var(--rz-gold)] active:text-gold-100"
       >
         {isPro ? t('scr.quick.readFull') : t('scr.quick.fullPro')}
       </button>

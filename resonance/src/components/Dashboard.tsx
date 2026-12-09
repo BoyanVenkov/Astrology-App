@@ -95,7 +95,7 @@ function Widget({
           style={{ filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.6))' }}
         />
       )}
-      <span className="widget-label relative flex items-center gap-1.5 pe-16">
+      <span className="eyebrow relative flex items-center gap-1.5 pe-16">
         {label}
         {locked && <LockIcon className="h-3.5 w-3.5 opacity-70" />}
       </span>
@@ -296,7 +296,7 @@ export function Dashboard({
                   className="h-24 w-24 drop-shadow-[0_16px_18px_rgba(0,0,0,0.55)]"
                 />
               </span>
-              <span className="widget-label">{t('dash.slotAura')}</span>
+              <span className="eyebrow">{t('dash.slotAura')}</span>
               <span className="font-serif text-[1.05rem] text-[color:var(--rz-ivory)]">
                 {Math.round(aura.score * 100)}%
               </span>
@@ -325,7 +325,7 @@ export function Dashboard({
                   }}
                 />
               </span>
-              <span className="widget-label">{t('dash.slotField')}</span>
+              <span className="eyebrow">{t('dash.slotField')}</span>
               <span className="w-full truncate text-center font-serif text-[1.05rem] text-[color:var(--rz-ivory)]">
                 {chakraLabel(focusChakra, t)}
                 {focusPlanet?.retrograde ? ' ℞' : ''}
@@ -357,7 +357,7 @@ export function Dashboard({
                   }}
                 />
               </span>
-              <span className="widget-label">{t('dash.slotStone')}</span>
+              <span className="eyebrow">{t('dash.slotStone')}</span>
               <span className="w-full truncate px-1 text-center font-serif text-[1.05rem] text-[color:var(--rz-ivory)]">
                 {heroStone ? crystalName(heroStone.name, t) : '—'}
               </span>

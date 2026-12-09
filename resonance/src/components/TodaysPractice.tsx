@@ -166,7 +166,7 @@ export function TodaysPractice({
                 Frequency) fit whole four across */}
             <span
               className={`max-w-full text-center font-semibold leading-tight [overflow-wrap:anywhere] ${
-                options.length > 3 ? 'text-[0.78rem]' : 'text-[0.85rem]'
+                options.length > 3 ? 'text-[0.72rem] tracking-[-0.01em]' : 'text-[0.85rem]'
               }`}
               style={{ color: showAccent ? 'var(--rz-ivory)' : 'rgb(214 220 238 / 0.92)' }}
             >
