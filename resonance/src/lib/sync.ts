@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { supabase } from './supabase'
 import { useAuth } from './auth'
+import { loadLocale } from './i18n'
 import {
   applySync,
   snapshotForSync,
@@ -38,7 +39,10 @@ async function pull(userId: string): Promise<void> {
     .maybeSingle()
   if (error || !data) return
   const remoteNewer = new Date(data.updated_at).getTime() > getSyncedAt()
-  applySync((data.state ?? {}) as Partial<SyncSnapshot>, remoteNewer)
+  const remote = (data.state ?? {}) as Partial<SyncSnapshot>
+  // languages load on demand — fetch the synced one before it becomes active
+  if (remote.locale) await loadLocale(remote.locale)
+  applySync(remote, remoteNewer)
   useAppStore.getState().refreshDailyTransit()
 }
 

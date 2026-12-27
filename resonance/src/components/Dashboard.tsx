@@ -6,6 +6,7 @@ import { usePrescription } from '../lib/prescription'
 import { moonVoidOfCourseCached } from '../lib/lunar'
 import { computeFasting } from '../lib/fasting'
 import { buildQuickHoroscope } from '../lib/horoscope'
+import { useReadingLibrary } from '../lib/readings'
 import { useEntitlements } from '../lib/premium'
 import {
   chakraLabel,
@@ -20,6 +21,8 @@ import { planetSymbol } from '../data/esoteric'
 import type { MessageKey } from '../lib/locales/en'
 import { localDayKey } from '../lib/timezone'
 import { TodaysPractice } from './TodaysPractice'
+import { BirthdayCard } from './BirthdayCard'
+import { StreakMoment } from './StreakGuard'
 import { TodayHero } from './TodayHero'
 import { ASPECT_GLYPH } from '../lib/astrology'
 import type { NavSub } from './Layout'
@@ -130,6 +133,7 @@ export function Dashboard({
   const transitHouses = useAppStore((s) => s.transitHouses)
   const sessionLog = useAppStore((s) => s.sessionLog)
   const moodLog = useAppStore((s) => s.moodLog)
+  const covered = useAppStore((s) => s.streakGuard.covered)
   const tarotDrawnDay = useAppStore((s) => s.tarotDrawnDay)
   const runeDrawnDay = useAppStore((s) => s.runeDrawnDay)
 
@@ -163,9 +167,10 @@ export function Dashboard({
   )
 
   const focusChakra = chakra?.key ?? transit?.resonantChakra ?? 'heart'
-  const aura = computeAura(focusChakra, sessionLog, moodLog)
+  const aura = computeAura(focusChakra, sessionLog, moodLog, covered)
   const focusPlanet = sky.find((p) => p.body === transit?.body)
   const rx = usePrescription()
+  const library = useReadingLibrary()
   const quick = useMemo(
     () =>
       transit && chakra
@@ -179,13 +184,16 @@ export function Dashboard({
               hasNatal,
               suggestedPattern,
               transitHouses,
+              library,
             },
             t,
           )
         : null,
-    [transit, chakra, crystals, aspects, sky, hasNatal, suggestedPattern, transitHouses, t],
+    [transit, chakra, crystals, aspects, sky, hasNatal, suggestedPattern, transitHouses, library, t],
   )
 
+  // the day's hand-written reading leads the card when there is one
+  const written = quick?.notes.find((n) => n.title) ?? null
   const heroStone = rx.stones[0]
   const vocSoon = voc.active || (voc.hoursUntil != null && voc.hoursUntil < 4)
   const tarotDrawn = tarotDrawnDay === localDayKey()
@@ -249,6 +257,12 @@ export function Dashboard({
           )
         }
       />
+
+      {/* once a year — the solar return */}
+      <BirthdayCard onRitual={onRitual} />
+
+      {/* Moon Shield saved the streak / a relight is on offer — today only */}
+      <StreakMoment onRitual={onRitual} />
 
       {/* ======== practice · the day at a glance ======== */}
       <div className="grid gap-5 xl:grid-cols-5">
@@ -384,9 +398,23 @@ export function Dashboard({
             className="col-span-2 min-h-[11.5rem]"
             locked={!isPro}
           >
-            <span className="line-clamp-4 pe-6 font-serif text-[1.08rem] leading-snug text-[color:var(--rz-ivory)] md:pe-10">
-              {quick.weather}
-            </span>
+            {written ? (
+              <>
+                <span className="pe-16 text-[0.78rem] font-medium text-haze-400">
+                  {written.label}
+                </span>
+                <span className="mt-1 line-clamp-2 pe-10 font-serif text-[1.22rem] leading-snug text-[color:var(--rz-ivory)] md:pe-14">
+                  {written.title}
+                </span>
+                <span className="mt-1.5 line-clamp-2 text-[0.86rem] leading-snug text-haze-300">
+                  {written.text}
+                </span>
+              </>
+            ) : (
+              <span className="line-clamp-4 pe-6 font-serif text-[1.08rem] leading-snug text-[color:var(--rz-ivory)] md:pe-10">
+                {quick.weather}
+              </span>
+            )}
             <span className="mt-auto pt-3 text-[0.8rem] font-semibold text-[color:var(--rz-gold)]">
               {isPro ? t('scr.quick.readFull') : t('scr.quick.fullPro')}
             </span>

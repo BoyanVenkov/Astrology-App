@@ -387,6 +387,24 @@ export type TabKey = 'today' | 'sky' | 'tarot' | 'you'
 /**
  * The persisted, resumable state of a user's alignment session.
  */
+/**
+ * Streak protection. A **Moon Shield** (one per Monday-to-Sunday week) quietly
+ * covers a single missed day; once it's spent, a **relight** (once a month)
+ * lets two practices on the next day restore the streak. Never paid.
+ */
+export interface StreakGuard {
+  /** Days that count as practised though nothing was logged. */
+  covered: string[]
+  /** Monday key of the week whose shield has been spent. */
+  shieldWeek: string | null
+  /** Today's relight offer: the missed day and the streak it would restore. */
+  relight: { day: string; missed: string; prev: number } | null
+  /** `YYYY-MM` of the last relight used. */
+  relightMonth: string | null
+  /** A one-day banner: the shield saved the streak, or it was relit. */
+  notice: { day: string; kind: 'shield' | 'relit'; streak: number } | null
+}
+
 export interface ResonanceSession {
   id: string
   /** ISO timestamp for when this session began. */
@@ -455,6 +473,10 @@ export interface ResonanceSession {
   langHintSeen: boolean
   /** True once the one-time "Welcome to Resonance Pro" moment has been shown. */
   proWelcomeSeen: boolean
+  /** Moon Shield + relight bookkeeping (see `guardStreak`). */
+  streakGuard: StreakGuard
+  /** The one-time "turn on notifications" invite has been shown. */
+  notifAskSeen: boolean
   /** The last Oracle AI reading generated, cached so revisiting the tab doesn't lose it. */
   oracleReading: OracleReadingCache | null
   /**

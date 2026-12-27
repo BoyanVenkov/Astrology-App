@@ -21,6 +21,7 @@ import { Paywall } from './components/Paywall'
 import { PracticeLibrary } from './components/PracticeLibrary'
 import { PracticeSheet } from './components/PracticeSheet'
 import { ProWelcome } from './components/ProWelcome'
+import { NotifInvite } from './components/NotifAsk'
 import { Ritual } from './components/Ritual'
 import { Settings } from './components/Settings'
 import { SkyView } from './components/SkyView'
@@ -38,16 +39,35 @@ import { useCloudSync } from './lib/sync'
 import { usePrescription } from './lib/prescription'
 import { useEntitlements } from './lib/premium'
 import { useOverlayOpen } from './lib/overlayLock'
-import { localDayKey } from './lib/timezone'
+import { localDayKey, useLocalDayKey } from './lib/timezone'
 import { useAppStore } from './store/useAppStore'
 import type { RitualPreset, TabKey } from './types/resonance'
 
+/**
+ * Keep the next 14 days of notifications written from the current chart and
+ * practice log: re-run on new prefs or language, a new birth profile, every
+ * finished practice (so tonight's message knows the streak is safe), a Moon
+ * Shield / relight, and each new day.
+ */
 function useNotificationSync() {
   const t = useT()
   const notifications = useAppStore((s) => s.notifications)
+  const profile = useAppStore((s) => s.profile)
+  const practiced = useAppStore((s) => s.sessionLog.filter((x) => x.completed).length)
+  const covered = useAppStore((s) => s.streakGuard.covered)
+  const day = useLocalDayKey()
   useEffect(() => {
     void syncNotifications(notifications, t)
-  }, [notifications, t])
+  }, [notifications, t, profile, practiced, covered, day])
+}
+
+/** Once a day: spend the Moon Shield on a missed yesterday, or offer a relight. */
+function useStreakGuard() {
+  const guardStreak = useAppStore((s) => s.guardStreak)
+  const day = useLocalDayKey()
+  useEffect(() => {
+    guardStreak()
+  }, [guardStreak, day])
 }
 
 /**
@@ -110,12 +130,17 @@ function App() {
   const onboardingComplete = useAppStore((s) => s.onboardingComplete)
   const moodGateDay = useAppStore((s) => s.moodGateDay)
   const proWelcomeSeen = useAppStore((s) => s.proWelcomeSeen)
+  // people who installed before notifications were on by default get one invite
+  const notifInvite = useAppStore(
+    (s) => !s.notifAskSeen && !s.notifications.enabled,
+  )
   const hasMoodToday = useAppStore((s) =>
     s.moodLog.some((m) => m.day === localDayKey()),
   )
 
   useLiveSky()
   useLiveLocation()
+  useStreakGuard()
   useNotificationSync()
   useAuthDeepLink()
   useCloudSync()
@@ -131,6 +156,11 @@ function App() {
     const handle = CapApp.addListener('backButton', () => {
       if (isPro && !useAppStore.getState().proWelcomeSeen) {
         useAppStore.getState().seeProWelcome()
+        return
+      }
+      const st = useAppStore.getState()
+      if (!st.notifAskSeen && !st.notifications.enabled && st.onboardingComplete) {
+        st.seeNotifAsk()
         return
       }
       if (langOpen) {
@@ -384,6 +414,10 @@ function App() {
       {/* once, the first time Pro is active (a fresh purchase, or a subscriber's first launch of
           this version): a thank-you, and what's now open */}
       {isPro && !proWelcomeSeen && !paywall && !authOpen && <ProWelcome />}
+
+      {notifInvite && (proWelcomeSeen || !isPro) && !paywall && !authOpen && !langOpen && (
+        <NotifInvite />
+      )}
     </>
   )
 }

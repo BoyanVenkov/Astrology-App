@@ -62,6 +62,7 @@ export function Ritual({ onExit, preset, onUpgrade }: RitualProps) {
   const hasNatal = useAppStore((s) => s.hasNatal)
   const suggestedPattern = useAppStore((s) => s.suggestedPattern)
   const sessionLog = useAppStore((s) => s.sessionLog)
+  const covered = useAppStore((s) => s.streakGuard.covered)
   const logPractice = useAppStore((s) => s.logPractice)
   const toggleAudio = useAppStore((s) => s.toggleAudio)
   const { isPro, freeFrequencyCount } = useEntitlements()
@@ -469,7 +470,7 @@ export function Ritual({ onExit, preset, onUpgrade }: RitualProps) {
   }
 
   /* ----------------------------------------------------------------- done */
-  const streak = practiceStreak(sessionLog)
+  const streak = practiceStreak(sessionLog, covered)
   return (
     <div className={`${shell} text-center`} style={shellStyle}>
       <div className="my-auto flex w-full flex-col py-6">

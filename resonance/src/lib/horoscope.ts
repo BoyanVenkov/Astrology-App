@@ -1,3 +1,5 @@
+import { lookupReading, type ReadingLibrary } from './readings'
+import { whenLine, type SpanInfo } from './readings/timing'
 import type {
   AstrologicalTransit,
   BreathPatternKey,
@@ -34,6 +36,12 @@ export interface HoroscopeInput {
   transitHouses?: Partial<Record<BodyName, number>>
   /** Natal planet positions — used to colour each aspect with the sign it lands in. */
   natal?: BodyPosition[]
+  /** The hand-written library for the active language (null = compose as before). */
+  library?: ReadingLibrary | null
+  /** When each contact began / perfects / fades (see readings/timing). */
+  spans?: Map<string, SpanInfo>
+  /** Short date formatter for the timing line, in the reader's locale. */
+  fmtDate?: (d: Date) => string
 }
 
 /** Plain-language theme of a house, reused from the meditation catalogue (all 15 locales). */
@@ -66,6 +74,12 @@ const timingKind = (a: Aspect): 'peak' | 'build' | 'fade' =>
 export interface HoroscopeSection {
   heading: string
   body: string
+  /** The hand-written headline for this contact, when the library has one. */
+  title?: string
+  /** One concrete thing to do with it today. */
+  action?: string
+  /** "Began 18 Dec · exact 30 Dec · fades by 9 Jan". */
+  when?: string
   /** The transit this section reads — for its glyph and colour in the UI. */
   transiting?: BodyName
   harmony?: Aspect['def']['harmony']
@@ -137,6 +151,14 @@ function pickFeatured(aspects: Aspect[], n: number): Aspect[] {
 const rel = (name: string, t: TFn): string =>
   t(`horo.rel.${name}` as MessageKey)
 
+/** "Venus trine your Sun" — one contact as a short label. */
+export const aspectNoteLabel = (a: Aspect, hasNatal: boolean, t: TFn): string =>
+  t('horo.note.label', {
+    planet: planetLabel(a.transiting, t),
+    rel: rel(a.def.name, t),
+    target: otherName(a.other, hasNatal, t, 'horo.note.yourBody'),
+  })
+
 /** The aspected body as it should read — "your Venus" / "natal Venus" / "Venus". */
 const otherName = (
   other: BodyName,
@@ -160,7 +182,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 /** A quick, plain read of the day — synthesised from every transit. Free tier. */
 export interface QuickHoroscope {
   weather: string
-  notes: { label: string; text: string }[]
+  notes: { label: string; text: string; title?: string }[]
   body: string
   moon: string
 }
@@ -210,6 +232,14 @@ export function buildQuickHoroscope(
     return true
   })
   const notes = pickFeatured(deduped, hasNatal ? 3 : 2).map((a) => {
+      const entry = hasNatal ? lookupReading(reading.library ?? null, a) : null
+      if (entry) {
+        return {
+          label: aspectNoteLabel(a, hasNatal, t),
+          title: entry.title,
+          text: entry.action,
+        }
+      }
       const theme = houseTheme(transitHouses[a.transiting], t)
       const cue = t(`horo.quickCue.${a.def.harmony}` as MessageKey, {
         area: t(`horo.area.${a.other}` as MessageKey),
@@ -329,13 +359,30 @@ function composeSection(
       do: t(`dh.do.${asp}.${v3('d')}` as MessageKey),
     })
 
+  const heading = t('horo.section.heading', { a: trPlanet, rel: rel(asp, t), b })
+  const when =
+    (reading.fmtDate && whenLine(a, reading.spans, reading.fmtDate, t)) || undefined
+
+  // the hand-written reading for this exact pair of planets, with the
+  // natal-sign and house colour still layered on — the composed text below
+  // stays as the fallback for languages / pairs not written yet
+  const entry = reading.hasNatal ? lookupReading(reading.library ?? null, a) : null
+  if (entry) {
+    return {
+      heading,
+      title: entry.title,
+      body: entry.body + (signLine || houseLine ? '\n\n' + (signLine + houseLine).trim() : ''),
+      action: entry.action,
+      when,
+      transiting: a.transiting,
+      harmony: a.def.harmony,
+    }
+  }
+
   return {
-    heading: t('horo.section.heading', {
-      a: trPlanet,
-      rel: rel(asp, t),
-      b,
-    }),
+    heading,
     body: open + signLine + houseLine + '\n\n' + aspectLine + closeLine,
+    when,
     transiting: a.transiting,
     harmony: a.def.harmony,
   }

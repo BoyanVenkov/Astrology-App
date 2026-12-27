@@ -89,6 +89,19 @@ export interface ProPackages {
   annual: PurchasesPackage | null
 }
 
+/**
+ * Length of the package's free trial in days, read from the real Play offer
+ * (0 when there is none). The paywall only ever promises a trial this returns,
+ * so the copy can never get ahead of what's set up in Play Console.
+ */
+export function freeTrialDays(pkg: PurchasesPackage | null): number {
+  const phase = pkg?.product.defaultOption?.freePhase
+  if (!phase) return 0
+  const { unit, value } = phase.billingPeriod
+  const per: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }
+  return (per[String(unit)] ?? 0) * value
+}
+
 /** The current offering's monthly/annual packages — carries real store pricing. */
 export async function fetchProPackages(): Promise<ProPackages> {
   if (!configured) return { monthly: null, annual: null }

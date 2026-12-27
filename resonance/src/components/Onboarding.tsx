@@ -12,6 +12,8 @@ import { useT } from '../lib/i18n'
 import { DateField, TimeField } from './DateTimeField'
 import { ResonanceMark } from './Logo'
 import { SceneBackdrop } from './SceneBackdrop'
+import { NotifAskPanel } from './NotifAsk'
+import type { BirthProfile } from '../types/resonance'
 
 const todayKey = (): string => {
   const n = new Date()
@@ -28,8 +30,11 @@ export function Onboarding() {
   const profile = useAppStore((s) => s.profile)
   const setProfile = useAppStore((s) => s.setProfile)
   const skipOnboarding = useAppStore((s) => s.skipOnboarding)
+  const notifAskSeen = useAppStore((s) => s.notifAskSeen)
 
   const zones = useMemo(() => listTimeZones(), [])
+  // step 2 — the notifications ask; the birth details wait here until it's answered
+  const [pending, setPending] = useState<BirthProfile | 'skip' | null>(null)
 
   const [date, setDate] = useState(profile?.date ?? '')
   const [timeKnown, setTimeKnown] = useState(profile?.timeKnown ?? true)
@@ -75,7 +80,8 @@ export function Onboarding() {
     const [y, mo, d] = date.split('-').map(Number)
     const [h, mi] = (timeKnown ? time : '12:00').split(':').map(Number)
     const utc = zonedWallTimeToUtc(y, mo, d, h, mi, timeZone)
-    setProfile({
+    // re-editing details later skips the notifications step (already answered)
+    ;(notifAskSeen ? setProfile : setPending)({
       date,
       time: timeKnown ? time : '12:00',
       timeKnown,
@@ -87,6 +93,29 @@ export function Onboarding() {
       lon: geo?.lon,
       utc: utc.toISOString(),
     })
+  }
+
+  const complete = () => {
+    if (pending === 'skip') skipOnboarding()
+    else if (pending) setProfile(pending)
+  }
+
+  if (pending) {
+    return (
+      <div
+        className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 md:max-w-lg"
+        style={{
+          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+        }}
+      >
+        <SceneBackdrop scene="welcome" variant="full" />
+        <div className="animate-rise-in my-auto flex w-full flex-col items-center py-6">
+          <ResonanceMark className="mb-5 h-9 w-9" style={{ color: 'var(--rz-gold)' }} animated />
+          <NotifAskPanel onDone={complete} />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -244,7 +273,7 @@ export function Onboarding() {
       </button>
       <button
         type="button"
-        onClick={skipOnboarding}
+        onClick={() => (notifAskSeen ? skipOnboarding() : setPending('skip'))}
         className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-haze-400 active:text-haze-200"
       >
         {t('onb.skip')}

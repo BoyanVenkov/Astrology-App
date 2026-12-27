@@ -1,6 +1,7 @@
 import { useAppStore } from '../store/useAppStore'
 import { buildQuickHoroscope } from '../lib/horoscope'
 import { useT } from '../lib/i18n'
+import { useReadingLibrary } from '../lib/readings'
 
 interface QuickHoroscopeProps {
   /** Opens the full (Pro) horoscope. */
@@ -24,6 +25,7 @@ export function QuickHoroscope({
   const hasNatal = useAppStore((s) => s.hasNatal)
   const suggestedPattern = useAppStore((s) => s.suggestedPattern)
   const transitHouses = useAppStore((s) => s.transitHouses)
+  const library = useReadingLibrary()
 
   if (!transit || !chakra) return null
 
@@ -37,6 +39,7 @@ export function QuickHoroscope({
       hasNatal,
       suggestedPattern,
       transitHouses,
+      library,
     },
     t,
   )
@@ -54,6 +57,11 @@ export function QuickHoroscope({
               <p className="text-[13px] font-semibold leading-tight text-white">
                 {n.label}
               </p>
+              {n.title && (
+                <p className="mt-1 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
+                  {n.title}
+                </p>
+              )}
               <p className="mt-0.5 text-[13px] leading-snug text-haze-300">
                 {n.text}
               </p>

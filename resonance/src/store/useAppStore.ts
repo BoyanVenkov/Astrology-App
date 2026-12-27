@@ -18,12 +18,19 @@ import type {
   PremiumTier,
   ResonanceSession,
   SavedPerson,
+  StreakGuard,
   SolfeggioFrequency,
 } from '../types/resonance'
 import { computeDailyReading, type Aspect } from '../lib/astrology'
 import type { BodyName, BodyPosition } from '../lib/ephemeris'
 import type { ChartAngles } from '../lib/houses'
-import { longestStreak } from '../lib/streak'
+import {
+  longestStreak,
+  shiftDay,
+  streakDays,
+  streakEndingAt,
+  weekKey,
+} from '../lib/streak'
 import { localDayKey } from '../lib/timezone'
 
 const DEFAULT_AUDIO: AudioPreferences = {
@@ -35,17 +42,27 @@ const DEFAULT_AUDIO: AudioPreferences = {
 }
 
 const DEFAULT_NOTIFICATIONS: NotificationPreferences = {
-  enabled: false,
+  // on by default — Android 13+ still asks once, on the onboarding step
+  enabled: true,
   dailyReading: true,
   dailyReadingTime: '08:00',
   moonPhases: true,
   moonSignChange: false,
-  voidOfCourse: true,
+  // off by default for new users: it would break the two-a-day cap
+  voidOfCourse: false,
   eveningWind: true,
   eveningWindTime: '21:00',
 }
 
 const SESSION_LOG_CAP = 120
+
+const EMPTY_GUARD: StreakGuard = {
+  covered: [],
+  shieldWeek: null,
+  relight: null,
+  relightMonth: null,
+  notice: null,
+}
 
 const newSessionId = (): string =>
   globalThis.crypto?.randomUUID?.() ?? `session_${Date.now().toString(36)}`
@@ -142,6 +159,8 @@ const createSession = (): ResonanceSession & SkyState => {
     locale: 'en',
     langHintSeen: false,
     proWelcomeSeen: false,
+    streakGuard: EMPTY_GUARD,
+    notifAskSeen: false,
     oracleReading: null,
     pronounGender: 'unspecified',
   }
@@ -188,6 +207,10 @@ interface ResonanceActions {
   dismissLangHint: () => void
   /** Mark the one-time Pro welcome as shown. */
   seeProWelcome: () => void
+  /** Spend the week's Moon Shield on a missed yesterday, or offer a relight. */
+  guardStreak: () => void
+  /** Mark the one-time notifications invite as shown. */
+  seeNotifAsk: () => void
   /** Set the grammatical-gender hint used by the AI Horoscope in gendered languages. */
   setPronounGender: (g: ResonanceSession['pronounGender']) => void
   /** Cache the latest Oracle AI reading. */
@@ -248,7 +271,26 @@ export const useAppStore = create<AppStore>()(
           // truncates it, and only ever grow — so a genuinely-earned
           // milestone can't silently re-lock once its sessions age out.
           const fullLog = [...state.sessionLog, session]
+          // relight: a second completed practice on the offer day restores
+          // the missed day and the streak behind it
+          let streakGuard = state.streakGuard
+          const today = localDayKey()
+          const offer = streakGuard.relight
+          if (
+            session.completed &&
+            offer?.day === today &&
+            fullLog.filter((s) => s.completed && s.day === today).length >= 2
+          ) {
+            streakGuard = {
+              ...streakGuard,
+              covered: [...streakGuard.covered, offer.missed].slice(-90),
+              relight: null,
+              relightMonth: today.slice(0, 7),
+              notice: { day: today, kind: 'relit', streak: offer.prev + 2 },
+            }
+          }
           return {
+            streakGuard,
             sessionLog: fullLog.slice(-SESSION_LOG_CAP),
             completedSessions,
             lastCompletedAt: session.completed
@@ -256,7 +298,7 @@ export const useAppStore = create<AppStore>()(
               : state.lastCompletedAt,
             longestStreakEver: Math.max(
               state.longestStreakEver,
-              longestStreak(fullLog),
+              longestStreak(fullLog, streakGuard.covered),
             ),
           }
         }),
@@ -320,6 +362,36 @@ export const useAppStore = create<AppStore>()(
       dismissLangHint: () => set({ langHintSeen: true }),
       seeProWelcome: () => set({ proWelcomeSeen: true }),
 
+      guardStreak: () =>
+        set((state) => {
+          const g = state.streakGuard
+          const today = localDayKey()
+          const yesterday = shiftDay(today, -1)
+          const days = streakDays(state.sessionLog, g.covered)
+          // nothing missed, or no run before the gap worth protecting
+          if (days.has(yesterday)) return {}
+          const prev = streakEndingAt(days, shiftDay(today, -2))
+          if (prev < 2) return {}
+          if (g.relight?.day === today) return {}
+          const week = weekKey(yesterday)
+          if (g.shieldWeek !== week) {
+            return {
+              streakGuard: {
+                ...g,
+                covered: [...g.covered, yesterday].slice(-90),
+                shieldWeek: week,
+                notice: { day: today, kind: 'shield', streak: prev + 1 },
+              },
+            }
+          }
+          if (g.relightMonth !== today.slice(0, 7)) {
+            return { streakGuard: { ...g, relight: { day: today, missed: yesterday, prev } } }
+          }
+          return {}
+        }),
+
+      seeNotifAsk: () => set({ notifAskSeen: true }),
+
       setPronounGender: (pronounGender) => set({ pronounGender }),
 
       setOracleReading: (oracleReading) => set({ oracleReading }),
@@ -376,6 +448,8 @@ export const useAppStore = create<AppStore>()(
           locale: state.locale,
           langHintSeen: state.langHintSeen,
           proWelcomeSeen: state.proWelcomeSeen,
+          streakGuard: state.streakGuard,
+          notifAskSeen: state.notifAskSeen,
           oracleReading: state.oracleReading,
           pronounGender: state.pronounGender,
           completedSessions: state.completedSessions + 1,
@@ -419,6 +493,8 @@ export const useAppStore = create<AppStore>()(
         locale: state.locale,
         langHintSeen: state.langHintSeen,
         proWelcomeSeen: state.proWelcomeSeen,
+        streakGuard: state.streakGuard,
+        notifAskSeen: state.notifAskSeen,
         oracleReading: state.oracleReading,
         pronounGender: state.pronounGender,
       }),
@@ -444,6 +520,7 @@ export const useAppStore = create<AppStore>()(
               : slice.transit.recommendedFrequency,
           audio: { ...current.audio, ...saved.audio },
           notifications: { ...current.notifications, ...saved.notifications },
+          streakGuard: { ...current.streakGuard, ...saved.streakGuard },
           people: saved.people ?? current.people,
           // Backfill for state persisted before this field existed, from
           // whatever streak is still visible in the (possibly already
@@ -495,6 +572,7 @@ export interface SyncSnapshot {
   people: SavedPerson[]
   locale: Locale
   pronounGender: ResonanceSession['pronounGender']
+  streakGuard?: StreakGuard
 }
 
 export function snapshotForSync(): SyncSnapshot {
@@ -519,6 +597,7 @@ export function snapshotForSync(): SyncSnapshot {
     people: s.people,
     locale: s.locale,
     pronounGender: s.pronounGender,
+    streakGuard: s.streakGuard,
   }
 }
 
@@ -582,6 +661,18 @@ export function applySync(remote: Partial<SyncSnapshot>, remoteNewer: boolean): 
         remote.longestStreakEver ?? 0,
       ),
       onboardingComplete: s.onboardingComplete || !!remote.onboardingComplete,
+      // shields/relights from either device keep counting; the spent-week /
+      // spent-month markers take the later of the two
+      streakGuard: {
+        ...s.streakGuard,
+        covered: [
+          ...new Set([...s.streakGuard.covered, ...(remote.streakGuard?.covered ?? [])]),
+        ]
+          .sort()
+          .slice(-90),
+        shieldWeek: laterDay(s.streakGuard.shieldWeek, remote.streakGuard?.shieldWeek ?? null),
+        relightMonth: laterDay(s.streakGuard.relightMonth, remote.streakGuard?.relightMonth ?? null),
+      },
     }
     if (takeRemoteScalars) {
       patch.profile = profile ?? remote.profile ?? null

@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { buildHoroscope } from '../lib/horoscope'
+import { useReadingLibrary } from '../lib/readings'
+import { spansAround } from '../lib/readings/timing'
 import { clockHM, geoContext } from '../lib/geo'
 import {
   ordinal,
@@ -8,6 +10,7 @@ import {
   signLabel,
   planetLabel,
   transitTitle,
+  useLocaleTag,
   useT,
 } from '../lib/i18n'
 import type { MessageKey } from '../lib/locales/en'
@@ -84,6 +87,8 @@ export function Horoscope({ onBack, onRitual, onUpgrade }: HoroscopeProps) {
   const natal = useAppStore((s) => s.natal)
   const nowAngles = useAppStore((s) => s.nowAngles)
   const editProfile = useAppStore((s) => s.editProfile)
+  const library = useReadingLibrary()
+  const localeTagStr = useLocaleTag()
 
   if (!isPro) return null
   if (!transit || !chakra) return null
@@ -105,6 +110,9 @@ export function Horoscope({ onBack, onRitual, onUpgrade }: HoroscopeProps) {
       suggestedPattern,
       transitHouses,
       natal,
+      library,
+      spans: spansAround(profile?.utc ?? null),
+      fmtDate: (d: Date) => d.toLocaleDateString(localeTagStr, { day: 'numeric', month: 'short' }),
     },
     t,
   )
@@ -202,14 +210,28 @@ export function Horoscope({ onBack, onRitual, onUpgrade }: HoroscopeProps) {
                 title={<span className="font-serif text-[1.08rem] font-medium">{section.heading}</span>}
                 sub={
                   open === i ? undefined : (
-                    <span className="line-clamp-2">{paras[0]}</span>
+                    <span className="line-clamp-2">{section.title ?? paras[0]}</span>
                   )
                 }
               >
                 <div className="flex flex-col gap-2.5 text-[0.92rem] leading-relaxed text-haze-100">
+                  {section.title && (
+                    <p className="font-serif text-[1.3rem] leading-tight text-gilded">{section.title}</p>
+                  )}
+                  {section.when && (
+                    <p className="data text-[0.75rem] text-[color:var(--rz-lilac)]">{section.when}</p>
+                  )}
                   {paras.map((para, j) => (
                     <p key={j}>{para}</p>
                   ))}
+                  {section.action && (
+                    <p className="rounded-2xl border border-[rgba(232,194,116,0.3)] bg-[rgba(232,194,116,0.07)] px-4 py-3 text-[color:var(--rz-ivory)]">
+                      <span className="me-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[color:var(--rz-gold)]">
+                        {t('horo.doLabel')}
+                      </span>
+                      {section.action}
+                    </p>
+                  )}
                 </div>
               </ListRow>
             )

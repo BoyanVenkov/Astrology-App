@@ -35,6 +35,8 @@ export function transitWindow(
   birthUtc: Date | null,
   from: Date,
   days: number,
+  /** How many of the strongest contacts to keep (the timeline shows 14). */
+  limit = 14,
 ): TransitSpan[] {
   const natal = birthUtc ? birthChart(birthUtc) : null
   const stepHours = days <= 7 ? 12 : 24
@@ -84,6 +86,6 @@ export function transitWindow(
   // the strongest contacts, then in the order they peak
   return [...spans.values()]
     .sort((a, b) => b.atPeak.score - a.atPeak.score)
-    .slice(0, 14)
+    .slice(0, limit)
     .sort((a, b) => a.peak.getTime() - b.peak.getTime())
 }

@@ -8,20 +8,6 @@ import type {
 } from '../types/resonance'
 import { useAppStore } from '../store/useAppStore'
 import { en, type MessageKey } from './locales/en'
-import { bg } from './locales/bg'
-import { es } from './locales/es'
-import { it } from './locales/it'
-import { fr } from './locales/fr'
-import { de } from './locales/de'
-import { pt } from './locales/pt'
-import { sv } from './locales/sv'
-import { zh } from './locales/zh'
-import { ja } from './locales/ja'
-import { hi } from './locales/hi'
-import { sw } from './locales/sw'
-import { tr } from './locales/tr'
-import { ar } from './locales/ar'
-import { pl } from './locales/pl'
 
 /**
  * A small, offline, dependency-free i18n layer. English is the source
@@ -30,22 +16,43 @@ import { pl } from './locales/pl'
  * `{name}` placeholders are substituted by `translate()`.
  */
 
-const CATALOGS: Record<Locale, Partial<Record<MessageKey, string>>> = {
-  en,
-  bg,
-  es,
-  it,
-  fr,
-  de,
-  pt,
-  sv,
-  zh,
-  ja,
-  hi,
-  sw,
-  tr,
-  ar,
-  pl,
+type Catalog = Partial<Record<MessageKey, string>>
+
+/**
+ * English ships in the main bundle (it is the source and the fallback); every
+ * other language is its own chunk, fetched only when it is actually used, so a
+ * phone never parses 14 languages it will never show. `loadLocale` must resolve
+ * before a locale becomes active — main.tsx awaits the saved one before the
+ * first render, and the language picker awaits it before switching.
+ */
+const CATALOGS: Partial<Record<Locale, Catalog>> = { en }
+
+const LOADERS: Record<Exclude<Locale, 'en'>, () => Promise<Catalog>> = {
+  bg: () => import('./locales/bg').then((m) => m.bg),
+  es: () => import('./locales/es').then((m) => m.es),
+  it: () => import('./locales/it').then((m) => m.it),
+  fr: () => import('./locales/fr').then((m) => m.fr),
+  de: () => import('./locales/de').then((m) => m.de),
+  pt: () => import('./locales/pt').then((m) => m.pt),
+  sv: () => import('./locales/sv').then((m) => m.sv),
+  zh: () => import('./locales/zh').then((m) => m.zh),
+  ja: () => import('./locales/ja').then((m) => m.ja),
+  hi: () => import('./locales/hi').then((m) => m.hi),
+  sw: () => import('./locales/sw').then((m) => m.sw),
+  tr: () => import('./locales/tr').then((m) => m.tr),
+  ar: () => import('./locales/ar').then((m) => m.ar),
+  pl: () => import('./locales/pl').then((m) => m.pl),
+}
+
+/** Fetch a language's catalogue (no-op once loaded). Never rejects — on a
+ *  failed chunk load the app simply keeps showing English for that language. */
+export async function loadLocale(locale: Locale): Promise<void> {
+  if (CATALOGS[locale] || locale === 'en') return
+  try {
+    CATALOGS[locale] = await LOADERS[locale]()
+  } catch (e) {
+    console.warn('i18n: could not load locale', locale, e)
+  }
 }
 
 export type { Locale }

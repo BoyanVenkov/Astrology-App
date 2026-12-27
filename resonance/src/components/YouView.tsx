@@ -11,6 +11,7 @@ import { useEntitlements } from '../lib/premium'
 import { useAuth } from '../lib/auth'
 import { zodiacGlyph } from '../lib/resonanceData'
 import { GlyphBadge, ListRow } from './ui'
+import { MoonShieldRow } from './StreakGuard'
 import { GearIcon, JournalIcon, LockIcon, PulseIcon, SparkIcon } from './icons'
 
 interface YouViewProps {
@@ -51,6 +52,7 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
   const transit = useAppStore((s) => s.transit)
   const sessionLog = useAppStore((s) => s.sessionLog)
   const moodLog = useAppStore((s) => s.moodLog)
+  const covered = useAppStore((s) => s.streakGuard.covered)
   const profile = useAppStore((s) => s.profile)
   const natal = useAppStore((s) => s.natal)
   const editProfile = useAppStore((s) => s.editProfile)
@@ -58,8 +60,8 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
   const chakraField = useChakraField()
 
   const focus = chakra?.key ?? transit?.resonantChakra ?? 'heart'
-  const aura = computeAura(focus, sessionLog, moodLog)
-  const streak = practiceStreak(sessionLog)
+  const aura = computeAura(focus, sessionLog, moodLog, covered)
+  const streak = practiceStreak(sessionLog, covered)
   const totalMinutes = sessionLog
     .filter((s) => s.completed)
     .reduce((n, s) => n + s.minutes, 0)
@@ -143,6 +145,7 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
           <span className="eyebrow">{t('you.dayStreak')}</span>
           <span className="font-serif text-[1.8rem] leading-none text-gilded">{streak}</span>
         </button>
+        <MoonShieldRow className="col-span-2" />
         <p className="col-span-2 -mt-1 px-1 text-center text-[11px] leading-snug text-haze-500">
           {t('dash.symbolicNote')}
         </p>

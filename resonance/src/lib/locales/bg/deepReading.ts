@@ -265,7 +265,7 @@ export const deepReading: Record<DeepReadingKey, string> = {
   'dh.sec.open':
     '{tr} Точно сега {verb} {target} — частта от теб, която управлява {na}.',
   'dh.sec.sign':
-    'Твоят натален {target} стои в {sign} — {signFlavour} — което оформя как цялото това ляга при теб.',
+    'В рождената ти карта {target} стои в {sign} — {signFlavour} — и това оформя как цялото това ляга при теб.',
   'dh.sec.aspect': '{aspectNature} {timing}{retro}',
   'dh.sec.close': '{life} {invite} {do}',
 

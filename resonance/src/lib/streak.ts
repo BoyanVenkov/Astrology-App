@@ -1,12 +1,25 @@
 import type { PracticeSession } from '../types/resonance'
 import { localDayKey } from './timezone'
 
-const completedDays = (log: PracticeSession[]): Set<string> =>
-  new Set(log.filter((s) => s.completed).map((s) => s.day))
+/**
+ * Days that count toward a streak: every day with a completed practice, plus
+ * any `covered` day — one the Moon Shield protected or a relight restored.
+ */
+export const streakDays = (
+  log: PracticeSession[],
+  covered: readonly string[] = [],
+): Set<string> => {
+  const days = new Set(log.filter((s) => s.completed).map((s) => s.day))
+  for (const d of covered) days.add(d)
+  return days
+}
 
 /** Consecutive days (ending today, or yesterday if today isn't done yet) with a completed practice. */
-export function practiceStreak(log: PracticeSession[]): number {
-  const days = completedDays(log)
+export function practiceStreak(
+  log: PracticeSession[],
+  covered: readonly string[] = [],
+): number {
+  const days = streakDays(log, covered)
   if (days.size === 0) return 0
 
   const cursor = new Date()
@@ -20,8 +33,33 @@ export function practiceStreak(log: PracticeSession[]): number {
   return streak
 }
 
+/** A real practice today (shielded days don't count here). */
 export function practicedToday(log: PracticeSession[]): boolean {
-  return completedDays(log).has(localDayKey())
+  return streakDays(log).has(localDayKey())
+}
+
+/** The `YYYY-MM-DD` key `n` days from `key` (negative = earlier). */
+export const shiftDay = (key: string, n: number): string => {
+  const [y, m, d] = key.split('-').map(Number)
+  return localDayKey(new Date(y, m - 1, d + n))
+}
+
+/** The Monday that starts `key`'s week — the Moon Shield refills weekly. */
+export const weekKey = (key: string): string => {
+  const [y, m, d] = key.split('-').map(Number)
+  const offset = (new Date(y, m - 1, d).getDay() + 6) % 7
+  return shiftDay(key, -offset)
+}
+
+/** Length of the run of streak days that ends exactly on `key`. */
+export function streakEndingAt(days: Set<string>, key: string): number {
+  let n = 0
+  let cursor = key
+  while (days.has(cursor)) {
+    n += 1
+    cursor = shiftDay(cursor, -1)
+  }
+  return n
 }
 
 /** A `YYYY-MM-DD` key as a day count, for calendar-safe adjacency checks. */
@@ -31,8 +69,11 @@ const dayOrdinal = (key: string): number => {
 }
 
 /** The longest run of consecutive completed-practice days ever recorded. */
-export function longestStreak(log: PracticeSession[]): number {
-  const days = [...completedDays(log)].sort()
+export function longestStreak(
+  log: PracticeSession[],
+  covered: readonly string[] = [],
+): number {
+  const days = [...streakDays(log, covered)].sort()
   if (days.length === 0) return 0
 
   let best = 1
@@ -45,8 +86,12 @@ export function longestStreak(log: PracticeSession[]): number {
 }
 
 /** Distinct practiced days within the last `n` days, for a mini calendar. */
-export function recentPracticeDays(log: PracticeSession[], n = 7): boolean[] {
-  const days = completedDays(log)
+export function recentPracticeDays(
+  log: PracticeSession[],
+  n = 7,
+  covered: readonly string[] = [],
+): boolean[] {
+  const days = streakDays(log, covered)
   const out: boolean[] = []
   const cursor = new Date()
   cursor.setDate(cursor.getDate() - (n - 1))

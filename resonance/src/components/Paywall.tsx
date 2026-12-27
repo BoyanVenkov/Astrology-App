@@ -6,6 +6,7 @@ import { PRO_PRICING } from '../lib/premium'
 import {
   buyPackage,
   fetchProPackages,
+  freeTrialDays,
   linkRevenueCatUser,
   restoreEntitlement,
   type ProPackages,
@@ -62,6 +63,8 @@ export function Paywall({ onClose, reason, onNeedAuth }: PaywallProps) {
           (1 - yearlyPkg.product.price / (monthlyPkg.product.price * 12)) * 100,
         )
       : PRO_PRICING.savePct
+  const trialDays = freeTrialDays(yearlyPkg)
+  const trial = plan === 'yearly' && trialDays > 0
 
   // Sign-in (elsewhere) kicks off linking the RevenueCat SDK to this account
   // in the background — it isn't guaranteed to have finished by the time
@@ -123,12 +126,16 @@ export function Paywall({ onClose, reason, onNeedAuth }: PaywallProps) {
 
   const cta = needsAuth
     ? t('pay.ctaSignIn')
-    : t('pay.ctaMonthly', { price: priceWithPeriod })
+    : trial
+      ? t('pay.ctaTrial', { n: trialDays })
+      : t('pay.ctaMonthly', { price: priceWithPeriod })
 
-  const terms =
-    plan === 'yearly'
+  const terms = trial
+    ? t('pay.termsFreeTrial', { n: trialDays, yearly: yearlyPrice, perMonth: yearlyPerMonth })
+    : plan === 'yearly'
       ? t('pay.termsTrial', { yearly: yearlyPrice, perMonth: yearlyPerMonth })
       : t('pay.termsMonthly', { monthly: monthlyPrice })
+  const pct = savePct > 0 ? savePct : PRO_PRICING.savePct
 
   return (
     <div
@@ -158,38 +165,56 @@ export function Paywall({ onClose, reason, onNeedAuth }: PaywallProps) {
           ))}
         </ul>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setPlan('yearly')}
-            className={`rounded-2xl border p-3 text-start transition ${
-              plan === 'yearly'
-                ? 'border-gold-400/60 bg-gold-500/15'
-                : 'border-white/12 bg-white/5'
-            }`}
+        {/* yearly first: the big, preselected card — monthly is a quiet row under it */}
+        <button
+          type="button"
+          onClick={() => setPlan('yearly')}
+          aria-pressed={plan === 'yearly'}
+          className={`relative mt-5 w-full rounded-[1.25rem] border p-4 text-start transition ${
+            plan === 'yearly'
+              ? 'border-[rgba(232,194,116,0.7)] bg-[rgba(232,194,116,0.13)] shadow-[0_0_34px_-10px_var(--rz-gold-glow)]'
+              : 'border-white/12 bg-white/[0.04]'
+          }`}
+        >
+          <span
+            className="absolute -top-2.5 end-4 rounded-full px-2.5 py-0.5 text-[0.68rem] font-bold text-[#1a1206]"
+            style={{ background: 'linear-gradient(180deg, var(--rz-gold-hi), var(--rz-gold))' }}
           >
-            <p className="text-sm font-semibold text-white">
-              {t('pay.perYear', { price: yearlyPrice })}
-            </p>
-            <p className="text-[11px] text-gold-300">
-              {t('pay.save', { pct: savePct > 0 ? savePct : PRO_PRICING.savePct })}
-            </p>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPlan('monthly')}
-            className={`rounded-2xl border p-3 text-start transition ${
-              plan === 'monthly'
-                ? 'border-gold-400/60 bg-gold-500/15'
-                : 'border-white/12 bg-white/5'
-            }`}
-          >
-            <p className="text-sm font-semibold text-white">
-              {t('pay.perMonth', { price: monthlyPrice })}
-            </p>
-            <p className="text-[11px] text-haze-400">{t('pay.billedMonthly')}</p>
-          </button>
-        </div>
+            {t('pay.bestValue', { pct })}
+          </span>
+          <span className="flex items-center justify-between gap-3">
+            <span>
+              <span className="block text-[0.8rem] font-semibold text-[color:var(--rz-lilac)]">
+                {t('pay.yearly')}
+              </span>
+              <span className="mt-0.5 block font-serif text-[1.7rem] leading-none text-[color:var(--rz-ivory)]">
+                {t('pay.justPerMonth', { perMonth: yearlyPerMonth })}
+              </span>
+              <span className="data mt-1.5 block text-[0.78rem] text-haze-300">
+                {t('pay.perYear', { price: yearlyPrice })}
+              </span>
+            </span>
+            {trialDays > 0 && (
+              <span className="shrink-0 rounded-full border border-[rgba(232,194,116,0.55)] px-3 py-1.5 text-center text-[0.78rem] font-semibold leading-tight text-gold-200">
+                {t('pay.trialBadge', { n: trialDays })}
+              </span>
+            )}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPlan('monthly')}
+          aria-pressed={plan === 'monthly'}
+          className={`mt-2 flex w-full items-center justify-between rounded-2xl border px-4 py-2.5 text-start text-[0.82rem] transition ${
+            plan === 'monthly'
+              ? 'border-[rgba(232,194,116,0.6)] bg-[rgba(232,194,116,0.1)] text-white'
+              : 'border-white/8 bg-transparent text-haze-300'
+          }`}
+        >
+          <span>{t('pay.monthly')}</span>
+          <span className="data">{t('pay.perMonth', { price: monthlyPrice })}</span>
+        </button>
 
         <button
           type="button"

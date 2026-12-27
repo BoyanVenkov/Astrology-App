@@ -1,5 +1,5 @@
 import { useAppStore } from '../store/useAppStore'
-import { LOCALES, applyHtmlLang, useT } from '../lib/i18n'
+import { LOCALES, applyHtmlLang, loadLocale, useT } from '../lib/i18n'
 
 /**
  * Language picker — a bottom sheet, in the app's own atmosphere. Each language
@@ -11,7 +11,10 @@ export function LanguageSheet({ onClose }: { onClose: () => void }) {
   const locale = useAppStore((s) => s.locale)
   const setLocale = useAppStore((s) => s.setLocale)
 
-  const choose = (code: (typeof LOCALES)[number]['code']) => {
+  const choose = async (code: (typeof LOCALES)[number]['code']) => {
+    // each language is its own small download — fetch it, then switch, so
+    // the screen never flashes half-English
+    await loadLocale(code)
     setLocale(code)
     applyHtmlLang(code)
     onClose()
@@ -40,7 +43,7 @@ export function LanguageSheet({ onClose }: { onClose: () => void }) {
               <li key={l.code}>
                 <button
                   type="button"
-                  onClick={() => choose(l.code)}
+                  onClick={() => void choose(l.code)}
                   lang={l.code}
                   className="flex w-full items-center gap-3 rounded-2xl border p-4 text-start transition active:scale-[0.99]"
                   style={{

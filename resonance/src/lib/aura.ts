@@ -60,10 +60,12 @@ export function computeAura(
   focusChakra: ChakraKey,
   sessionLog: PracticeSession[],
   moodLog: MoodEntry[],
+  /** Moon-Shield / relit days, which count toward the streak. */
+  covered: readonly string[] = [],
 ): AuraState {
-  const streak = practiceStreak(sessionLog)
+  const streak = practiceStreak(sessionLog, covered)
   const today = practicedToday(sessionLog)
-  const recentDays = recentPracticeDays(sessionLog, 7).filter(Boolean).length
+  const recentDays = recentPracticeDays(sessionLog, 7, covered).filter(Boolean).length
 
   const latest = moodLog.length > 0 ? moodLog[moodLog.length - 1] : null
   const todayKey = localDayKey()
