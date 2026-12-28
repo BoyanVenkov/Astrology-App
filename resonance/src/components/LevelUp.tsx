@@ -15,7 +15,7 @@ import { PathRing } from './PathRing'
  * per level (and once, for their current level, to people who used the app
  * before levels existed).
  */
-export function LevelUp({ level }: { level: Level }) {
+export function LevelUp({ level, onUpgrade }: { level: Level; onUpgrade?: () => void }) {
   const t = useT()
   const tag = useLocaleTag()
   const seeLevel = useAppStore((s) => s.seeLevel)
@@ -131,6 +131,21 @@ export function LevelUp({ level }: { level: Level }) {
             style={{ animationDelay: '0.6s' }}
           >
             {t('lvl.cta')}
+          </button>
+        )}
+
+        {/* the honest upsell moment: right after the celebration, never before it */}
+        {onUpgrade && (
+          <button
+            type="button"
+            onClick={() => {
+              close()
+              onUpgrade()
+            }}
+            className="animate-rise-in mt-4 text-[0.84rem] leading-snug text-haze-400"
+            style={{ animationDelay: '0.75s' }}
+          >
+            {t('lvl.pro')} <span className="font-semibold text-[color:var(--rz-gold)]">{t('lvl.proCta')} →</span>
           </button>
         )}
       </div>

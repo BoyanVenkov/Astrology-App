@@ -13,6 +13,7 @@ import { DateField, TimeField } from './DateTimeField'
 import { ResonanceMark } from './Logo'
 import { SceneBackdrop } from './SceneBackdrop'
 import { NotifAskPanel } from './NotifAsk'
+import { IntentionPanel } from './IntentionAsk'
 import type { BirthProfile } from '../types/resonance'
 
 const todayKey = (): string => {
@@ -31,6 +32,9 @@ export function Onboarding() {
   const setProfile = useAppStore((s) => s.setProfile)
   const skipOnboarding = useAppStore((s) => s.skipOnboarding)
   const notifAskSeen = useAppStore((s) => s.notifAskSeen)
+  const intentionAsked = useAppStore((s) => s.extras.intentionAsked)
+  // both follow-up steps answered → saving details goes straight in
+  const asked = notifAskSeen && intentionAsked
 
   const zones = useMemo(() => listTimeZones(), [])
   // step 2 — the notifications ask; the birth details wait here until it's answered
@@ -80,8 +84,8 @@ export function Onboarding() {
     const [y, mo, d] = date.split('-').map(Number)
     const [h, mi] = (timeKnown ? time : '12:00').split(':').map(Number)
     const utc = zonedWallTimeToUtc(y, mo, d, h, mi, timeZone)
-    // re-editing details later skips the notifications step (already answered)
-    ;(notifAskSeen ? setProfile : setPending)({
+    // re-editing details later skips the follow-up steps (already answered)
+    ;(asked ? setProfile : setPending)({
       date,
       time: timeKnown ? time : '12:00',
       timeKnown,
@@ -112,7 +116,12 @@ export function Onboarding() {
         <SceneBackdrop scene="welcome" variant="full" />
         <div className="animate-rise-in my-auto flex w-full flex-col items-center py-6">
           <ResonanceMark className="mb-5 h-9 w-9" style={{ color: 'var(--rz-gold)' }} animated />
-          <NotifAskPanel onDone={complete} />
+          {intentionAsked ? (
+            <NotifAskPanel onDone={complete} />
+          ) : (
+            // step 2 — the focus; then step 3, notifications (unless already answered)
+            <IntentionPanel onDone={() => notifAskSeen && complete()} />
+          )}
         </div>
       </div>
     )
@@ -273,7 +282,7 @@ export function Onboarding() {
       </button>
       <button
         type="button"
-        onClick={() => (notifAskSeen ? skipOnboarding() : setPending('skip'))}
+        onClick={() => (asked ? skipOnboarding() : setPending('skip'))}
         className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-haze-400 active:text-haze-200"
       >
         {t('onb.skip')}

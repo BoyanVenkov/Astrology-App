@@ -15,6 +15,7 @@ import { oracle } from './oracle'
 import { yoga } from './yoga'
 import { path } from './path'
 import { collect } from './collect'
+import { more } from './more'
 
 /**
  * English is the source catalogue. Its keys are the type every other locale
@@ -40,6 +41,7 @@ export const en = {
   ...yoga,
   ...path,
   ...collect,
+  ...more,
 } as const
 
 export type MessageKey = keyof typeof en

@@ -16,6 +16,7 @@ import { oracle } from './oracle'
 import { yoga } from './yoga'
 import { path } from './path'
 import { collect } from './collect'
+import { more } from './more'
 
 /**
  * Български. Modules that are fully translated are typed as complete
@@ -40,4 +41,5 @@ export const bg: Partial<Record<MessageKey, string>> = {
   ...yoga,
   ...path,
   ...collect,
+  ...more,
 }

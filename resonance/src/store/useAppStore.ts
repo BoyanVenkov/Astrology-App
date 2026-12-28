@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type {
   Collection,
+  Extras,
+  MoonStamp,
   Progress,
   AstrologicalTransit,
   AudioMode,
@@ -35,6 +37,7 @@ import {
 } from '../lib/streak'
 import { localDayKey } from '../lib/timezone'
 import { recordWeekly } from '../lib/weekly'
+import { EMPTY_EXTRAS, logDraw, mergeExtras, normalizeExtras } from '../lib/extras'
 import { badgeProgress, recordBadges } from '../lib/badges'
 import {
   EMPTY_COLLECTION,
@@ -189,6 +192,7 @@ const createSession = (): ResonanceSession & SkyState => {
     statsOff: false,
     progress: EMPTY_PROGRESS,
     auraGlow: null,
+    extras: EMPTY_EXTRAS,
   }
 }
 
@@ -261,6 +265,12 @@ interface ResonanceActions {
   syncCollect: () => void
   /** Wear an unlocked aura glow (null = the natural aura). */
   setAuraGlow: (glow: string | null) => void
+  /** Update the v23–v25 extras slice. */
+  patchExtras: (fn: (e: Extras) => Extras) => void
+  /** Count one open of a Today feature (Today reorders around use). */
+  noteUse: (feature: string) => void
+  /** Save this cycle's new-Moon intention, or seal it at the full Moon. */
+  stampMoon: (stamp: MoonStamp) => void
   /** Record that the user has seen the celebration for a streak milestone. */
   acknowledgeStreakReward: (tierDays: number) => void
   /** Mark today's mood gate handled (answered or skipped) so it stops asking. */
@@ -464,6 +474,7 @@ export const useAppStore = create<AppStore>()(
             tarotDrawnDay: day,
             collection: collect(s.collection, 'tarot', cardId, day, gilded),
             progress: noteDay(s.progress, day, { card: 1 }),
+            extras: logDraw(s.extras, day, 'tarot', cardId),
           }
         }),
 
@@ -474,6 +485,7 @@ export const useAppStore = create<AppStore>()(
             runeDrawnDay: day,
             collection: collect(s.collection, 'rune', runeKey, day),
             progress: noteDay(s.progress, day, { rune: 1 }),
+            extras: logDraw(s.extras, day, 'rune', runeKey),
           }
         }),
 
@@ -495,6 +507,22 @@ export const useAppStore = create<AppStore>()(
       },
 
       setAuraGlow: (glow) => set({ auraGlow: glow }),
+
+      patchExtras: (fn) => set((s) => ({ extras: fn(s.extras) })),
+
+      noteUse: (feature) =>
+        set((s) => ({
+          extras: { ...s.extras, usage: { ...s.extras.usage, [feature]: (s.extras.usage[feature] ?? 0) + 1 } },
+        })),
+
+      stampMoon: (stamp) =>
+        set((s) => {
+          const day = localDayKey()
+          return {
+            extras: { ...s.extras, moonStamps: { ...s.extras.moonStamps, [stamp.newMoon]: stamp } },
+            progress: noteDay(s.progress, day, { moon: 1 }),
+          }
+        }),
 
       seeLevel: (index) =>
         set((s) => ({ progress: { ...s.progress, levelSeen: Math.max(s.progress.levelSeen, index) } })),
@@ -624,6 +652,7 @@ export const useAppStore = create<AppStore>()(
         statsOff: state.statsOff,
         progress: state.progress,
         auraGlow: state.auraGlow,
+        extras: state.extras,
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<ResonanceSession>
@@ -672,6 +701,7 @@ export const useAppStore = create<AppStore>()(
             saved.longestStreakEver ?? 0,
             longestStreak(saved.sessionLog ?? []),
           ),
+          extras: normalizeExtras(saved.extras),
           isPlaying: false,
         }
       },
@@ -718,6 +748,7 @@ export interface SyncSnapshot {
   streakGuard?: StreakGuard
   collection?: Collection
   progress?: Progress
+  extras?: Extras
 }
 
 export function snapshotForSync(): SyncSnapshot {
@@ -745,6 +776,7 @@ export function snapshotForSync(): SyncSnapshot {
     streakGuard: s.streakGuard,
     collection: s.collection,
     progress: s.progress,
+    extras: s.extras,
   }
 }
 
@@ -810,6 +842,7 @@ export function applySync(remote: Partial<SyncSnapshot>, remoteNewer: boolean): 
       onboardingComplete: s.onboardingComplete || !!remote.onboardingComplete,
       collection: mergeCollections(s.collection, remote.collection),
       progress: mergeProgress(s.progress, remote.progress),
+      extras: mergeExtras(s.extras, remote.extras),
       // shields/relights from either device keep counting; the spent-week /
       // spent-month markers take the later of the two
       streakGuard: {

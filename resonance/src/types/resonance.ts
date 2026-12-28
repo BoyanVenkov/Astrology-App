@@ -571,6 +571,50 @@ export interface ResonanceSession {
   progress: Progress
   /** The aura glow the user chose to wear (unlocked by levels); null = natural. */
   auraGlow: string | null
+  /** Moon Stamps, focus, card back, draw log and one-time flags (v23–v25). */
+  extras: Extras
+}
+
+/** "What brings you here?" — asked in onboarding, changeable in Settings. */
+export type Intention = 'love' | 'calm' | 'purpose' | 'career' | 'growth'
+
+/** One lunar cycle: an intention set at the new Moon, looked back on at the full Moon. */
+export interface MoonStamp {
+  /** Local day of the new Moon that opened the cycle (also the key). */
+  newMoon: string
+  /** Zodiac sign the new Moon fell in. */
+  sign: string
+  intention?: string
+  /** Day the intention was set. */
+  set?: string
+  /** How it went, chosen at the full Moon. */
+  outcome?: 'grew' | 'growing' | 'notyet'
+  reflection?: string
+  /** Day of the full-Moon look-back (the stamp is sealed). */
+  sealed?: string
+}
+
+export interface Extras {
+  moonStamps: Record<string, MoonStamp>
+  intention: Intention | null
+  /** The one-time focus question was shown to someone who installed before it existed. */
+  intentionAsked: boolean
+  /** Chosen tarot card back (unlocked by sky badges / Pro); null = classic. */
+  cardBack: string | null
+  /** Day the in-app review was requested (asked once). */
+  reviewAsked: string | null
+  /** How often each Today feature was opened — Today reorders around it. */
+  usage: Record<string, number>
+  /** Invite codes redeemed (as saved-person ids): each unlocks that pair's full compatibility reading. */
+  invites: string[]
+  /** The first name put on your own invite code. */
+  myName: string | null
+  /** Day → the card / rune drawn that day (last 120 days). */
+  draws: Record<string, { tarot?: string; rune?: string }>
+  /** Monday of the last weekly review the user closed. */
+  weekSeen: string | null
+  /** Month (`YYYY-MM`) of the last monthly letter opened. */
+  letterSeen: string | null
 }
 
 /** A cached Oracle AI (Claude-generated) reading — see `components/OracleAI.tsx`. */

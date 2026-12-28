@@ -16,7 +16,9 @@ import type { CollectedItem, Crystal } from '../types/resonance'
 import { LockIcon } from './icons'
 import { RuneGlyph } from './RuneGlyph'
 import { Screen } from './Screen'
-import { TarotCardFace } from './TarotCard'
+import { TarotCardBack, TarotCardFace } from './TarotCard'
+import { CARD_BACKS, cardBackUnlocked } from '../lib/cardBacks'
+import { shareBadge } from '../lib/shareCards'
 import { GemArt } from './ui'
 import stoneArt from '../assets/art/rune-stone-blank.webp'
 
@@ -327,6 +329,63 @@ function GildPanel({ isPro, gilded, onUpgrade }: { isPro: boolean; gilded: numbe
   )
 }
 
+/** Card backs: classic, one per sky badge, gilded for Pro. Tap an unlocked one to use it. */
+function CardBackPicker({ onUpgrade }: { onUpgrade: (r?: string) => void }) {
+  const t = useT()
+  const { isPro } = useEntitlements()
+  const badges = useAppStore((s) => s.progress.badges ?? {})
+  const chosen = useAppStore((s) => s.extras.cardBack) ?? 'classic'
+  const patch = useAppStore((s) => s.patchExtras)
+  return (
+    <section className="glass-panel p-4" style={OFFSCREEN(260)}>
+      <h3 className="px-1 font-serif text-[1.2rem] text-[color:var(--rz-ivory)]">{t('cb.title')}</h3>
+      <p className="mt-0.5 px-1 text-[0.8rem] text-haze-400">{t('cb.sub')}</p>
+      <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+        {CARD_BACKS.map((b) => {
+          const open = cardBackUnlocked(b, badges, isPro)
+          const on = open && chosen === b.id
+          return (
+            <li key={b.id}>
+              <button
+                type="button"
+                onClick={() =>
+                  open
+                    ? patch((e) => ({ ...e, cardBack: b.id === 'classic' ? null : b.id }))
+                    : b.pro
+                      ? onUpgrade(t('cb.gilded'))
+                      : undefined
+                }
+                className="card-press flex w-full flex-col items-center gap-1.5 text-center"
+              >
+                <span className="relative block w-full rounded-[9px]" style={on ? { boxShadow: GILDED_RING } : undefined}>
+                  <TarotCardBack variant={b.id} className={`block h-auto w-full ${open ? '' : 'opacity-30 grayscale'}`} />
+                  {!open && (
+                    <span className="absolute inset-0 grid place-items-center">
+                      <LockIcon className="h-5 w-5 text-[color:var(--rz-gold)]" />
+                    </span>
+                  )}
+                </span>
+                <span className={`text-[0.76rem] leading-tight ${open ? 'text-haze-100' : 'text-haze-500'}`}>
+                  {t(`cb.${b.id}` as MessageKey)}
+                </span>
+                <span className="text-[0.68rem] leading-tight text-haze-500">
+                  {on
+                    ? t('cb.wearing')
+                    : open
+                      ? '\u00a0'
+                      : b.pro
+                        ? t('cb.lockPro')
+                        : t('cb.lockBadge', { badge: t(`badge.${b.badge}.n` as MessageKey) })}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export function DeckScreen({
   onBack,
   onUpgrade,
@@ -371,6 +430,7 @@ export function DeckScreen({
           </Shelf>
         )
       })}
+      <CardBackPicker onUpgrade={onUpgrade} />
       {open && (
         <CardSheet
           card={open}
@@ -713,9 +773,27 @@ export function BadgeCabinet({ onBack, onUpgrade }: { onBack: () => void; onUpgr
             {t(`badge.${open.id}.d` as MessageKey)}
           </p>
           {have[open.id] ? (
-            <p className="mt-4 text-center text-[0.88rem] font-semibold text-[color:var(--rz-gold)]">
-              ✦ {t('badge.earned', { date: day(have[open.id]) })}
-            </p>
+            <>
+              <p className="mt-4 text-center text-[0.88rem] font-semibold text-[color:var(--rz-gold)]">
+                ✦ {t('badge.earned', { date: day(have[open.id]) })}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  void shareBadge({
+                    mark: open.rune ? 'ᛟ' : open.mark,
+                    name: t(`badge.${open.id}.n` as MessageKey),
+                    desc: t(`badge.${open.id}.d` as MessageKey),
+                    earned: t('badge.earned', { date: day(have[open.id]) }),
+                    eyebrow: t('badge.new'),
+                    caption: t('share.badgeCaption', { badge: t(`badge.${open.id}.n` as MessageKey) }),
+                  })
+                }
+                className="btn-primary mt-4 w-full px-6 py-3.5 text-[0.95rem]"
+              >
+                ↗ {t('share.badge')}
+              </button>
+            </>
           ) : (
             <>
               {met[open.id]?.target ? (

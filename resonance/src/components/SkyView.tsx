@@ -119,9 +119,9 @@ export function SkyView({
           index={3}
           art={artCompatibility}
           title={t('sky.tileCompat')}
-          sub={isPro ? t('sky.tileCompatSubPro') : t('sky.tileCompatSub')}
+          sub={isPro ? t('sky.tileCompatSubPro') : t('inv.tileSub')}
           locked={!isPro}
-          onClick={isPro ? onOpenCompat : () => onUpgrade(t('sky.reasonCompat'))}
+          onClick={onOpenCompat}
         />
         <FeatureRow
           index={4}

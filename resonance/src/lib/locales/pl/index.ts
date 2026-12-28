@@ -15,6 +15,8 @@ import { screens } from './screens'
 import { oracle } from './oracle'
 import { yoga } from './yoga'
 import { path } from './path'
+import { collect } from './collect'
+import { more } from './more'
 
 /**
  * Polski. Każdy moduł to kompletny `Record<…Key, string>`, więc brak tłumaczenia
@@ -37,4 +39,6 @@ export const pl: Partial<Record<MessageKey, string>> = {
   ...oracle,
   ...yoga,
   ...path,
+  ...collect,
+  ...more,
 }

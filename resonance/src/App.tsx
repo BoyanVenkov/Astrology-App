@@ -31,6 +31,11 @@ import { Transits } from './components/Transits'
 import { Welcome, Splash } from './components/Welcome'
 import { YouView } from './components/YouView'
 import { BadgeCabinet, CrystalCabinet, DeckScreen, RuneBagScreen } from './components/Collections'
+import { MoonStampsScreen } from './components/MoonStamps'
+import { LetterScreen, WeekScreen } from './components/WeekAndMonth'
+import { useReviewPrompt } from './lib/review'
+import { syncWidget } from './lib/widget'
+import { BadgeToast } from './components/BadgeToast'
 import { useAuth, useAuthDeepLink } from './lib/auth'
 import { applyHtmlLang, useT } from './lib/i18n'
 import { useLiveLocation, useLiveSky } from './lib/liveSky'
@@ -63,6 +68,7 @@ function useNotificationSync() {
   const day = useLocalDayKey()
   useEffect(() => {
     void syncNotifications(notifications, t)
+    void syncWidget(t)
   }, [notifications, t, profile, practiced, covered, day])
 }
 
@@ -99,6 +105,9 @@ const SUB_PARENT: Record<Exclude<Sub, null>, TabKey | null> = {
   runebag: 'you',
   cabinet: 'you',
   badges: 'you',
+  moonstamps: 'you',
+  week: 'you',
+  letter: 'today',
 }
 
 type Sub =
@@ -121,6 +130,9 @@ type Sub =
   | 'runebag'
   | 'cabinet'
   | 'badges'
+  | 'moonstamps'
+  | 'week'
+  | 'letter'
 
 function App() {
   const [tab, setTab] = useState<TabKey>('today')
@@ -159,6 +171,7 @@ function App() {
   useCloudSync()
   useAnalytics(screenName(tab, sub))
   useQuestSync()
+  useReviewPrompt()
   const { level } = usePath()
   const levelSeen = useAppStore((s) => s.progress.levelSeen)
   useEffect(() => {
@@ -272,7 +285,6 @@ function App() {
   // dashboard widgets) — the Pro gates live here, not at each call site.
   const openSub = (next: NavSub) => {
     if (next === 'horoscope' && !isPro) return openPaywall(t('sky.reasonHoroscope'))
-    if (next === 'compat' && !isPro) return openPaywall(t('sky.reasonCompat'))
     push(next)
   }
   const launchRitual = (preset: RitualPreset) => {
@@ -368,6 +380,9 @@ function App() {
         )}
         {sub === 'cabinet' && <CrystalCabinet onBack={back} />}
         {sub === 'badges' && <BadgeCabinet onBack={back} onUpgrade={openPaywall} />}
+        {sub === 'moonstamps' && <MoonStampsScreen onBack={back} />}
+        {sub === 'week' && <WeekScreen onBack={back} />}
+        {sub === 'letter' && <LetterScreen onBack={back} onUpgrade={openPaywall} />}
         {sub === 'settings' && (
           <Settings
             onBack={back}
@@ -457,9 +472,10 @@ function App() {
         !notifInvite &&
         !paywall &&
         !authOpen &&
-        !langOpen && <LevelUp level={level} />}
+        !langOpen && <LevelUp level={level} onUpgrade={isPro ? undefined : () => openPaywall(t('lvl.proReason'))} />}
 
       <LightToast />
+      <BadgeToast onOpen={() => push('badges')} />
     </>
   )
 }

@@ -4,6 +4,11 @@ import { Aura } from './Aura'
 import { computeAura } from '../lib/aura'
 import { usePrescription } from '../lib/prescription'
 import { moonVoidOfCourseCached } from '../lib/lunar'
+import { MoonStampCard } from './MoonStamps'
+import { SkySeasonCard } from './SkySeasonCard'
+import { LetterCard, WeekCard } from './WeekAndMonth'
+import { IntentionCard } from './IntentionAsk'
+import { todayOrder } from '../lib/adapt'
 import { computeFasting } from '../lib/fasting'
 import { buildQuickHoroscope } from '../lib/horoscope'
 import { useReadingLibrary } from '../lib/readings'
@@ -140,6 +145,9 @@ export function Dashboard({
   const tarotDrawnDay = useAppStore((s) => s.tarotDrawnDay)
   const runeDrawnDay = useAppStore((s) => s.runeDrawnDay)
   const noteReading = useAppStore((s) => s.noteReading)
+  const noteUse = useAppStore((s) => s.noteUse)
+  const usage = useAppStore((s) => s.extras.usage)
+  const intention = useAppStore((s) => s.extras.intention)
   const [giftOpen, setGiftOpen] = useState(false)
 
   const [bucket, setBucket] = useState(() => Math.floor(Date.now() / 300_000))
@@ -275,11 +283,24 @@ export function Dashboard({
         }
       />
 
+      {/* once, for people who onboarded before the focus question */}
+      <IntentionCard />
+
       {/* once a year — the solar return */}
       <BirthdayCard onRitual={onRitual} />
 
       {/* Moon Shield saved the streak / a relight is on offer — today only */}
       <StreakMoment onRitual={onRitual} />
+
+      {/* a sky season (Mercury retrograde, an eclipse, a solstice): what it is, until when, what it pays */}
+      <SkySeasonCard onOpen={() => onOpen('badges')} />
+
+      {/* the lunar cycle: set an intention at the new Moon, seal it at the full Moon */}
+      <MoonStampCard />
+
+      {/* Sunday / Monday: the week in review · the first week of the month: the letter */}
+      <WeekCard onOpen={() => onOpen('week')} />
+      <LetterCard onOpen={() => onOpen('letter')} />
 
       {/* ======== practice · the day at a glance ======== */}
       <div className="grid gap-5 xl:grid-cols-5">
@@ -413,6 +434,7 @@ export function Dashboard({
             art={artHoroscope}
             onClick={() => {
               noteReading()
+              noteUse('horoscope')
               onOpen('horoscope')
             }}
             className="col-span-2 min-h-[11.5rem]"
@@ -441,91 +463,119 @@ export function Dashboard({
           </Widget>
         )}
 
-        {/* transits — the tightest contact, and how many more */}
-        <Widget
-          label={t('sky.tileTransits')}
-          art={artTransits}
-          onClick={() => onOpen('transits')}
-          className="min-h-[10.5rem]"
-          delay={60}
-        >
-          {topAspects[0] ? (
-            <>
-              <span aria-hidden className="mt-1 font-serif text-[1.6rem] leading-none text-[color:var(--rz-ivory)]">
-                {planetSymbol(topAspects[0].transiting)}{' '}
-                <span
-                  style={{
-                    color:
-                      topAspects[0].def.harmony === 'hard'
-                        ? '#f4a3a3'
-                        : topAspects[0].def.harmony === 'soft'
-                          ? '#9fe0c8'
-                          : 'var(--rz-lilac)',
-                  }}
-                >
-                  {ASPECT_GLYPH[topAspects[0].def.name] ?? '·'}
-                </span>{' '}
-                {planetSymbol(topAspects[0].other)}
+        {/* the four small cards, in the order you use them (your focus breaks ties) */}
+        {todayOrder(usage, intention).map((key, i) => {
+          switch (key) {
+            case 'transits':
+              return (
+            <Widget
+              key="transits"
+              label={t('sky.tileTransits')}
+              art={artTransits}
+              onClick={() => {
+                noteUse('transits')
+                onOpen('transits')
+              }}
+              className="min-h-[10.5rem]"
+              delay={60 * (i + 1)}
+            >
+              {topAspects[0] ? (
+                <>
+                  <span aria-hidden className="mt-1 font-serif text-[1.6rem] leading-none text-[color:var(--rz-ivory)]">
+                    {planetSymbol(topAspects[0].transiting)}{' '}
+                    <span
+                      style={{
+                        color:
+                          topAspects[0].def.harmony === 'hard'
+                            ? '#f4a3a3'
+                            : topAspects[0].def.harmony === 'soft'
+                              ? '#9fe0c8'
+                              : 'var(--rz-lilac)',
+                      }}
+                    >
+                      {ASPECT_GLYPH[topAspects[0].def.name] ?? '·'}
+                    </span>{' '}
+                    {planetSymbol(topAspects[0].other)}
+                  </span>
+                  <span className="mt-2 block pe-2 text-[0.86rem] leading-snug text-haze-100">
+                    {planetLabel(topAspects[0].transiting, t)} · {planetLabel(topAspects[0].other, t)}
+                  </span>
+                  <span className="mt-auto pe-6 pt-2 text-[0.76rem] leading-snug text-haze-300">
+                    {t('sky.transitsCount', { n: aspects.length })}
+                  </span>
+                </>
+              ) : (
+                <span className="mt-1 pe-6 font-serif text-[1.15rem] leading-snug text-[color:var(--rz-ivory)]">
+                  {t('sky.transitsEmpty')}
+                </span>
+              )}
+            </Widget>
+              )
+            case 'moon':
+              return (
+            <Widget
+              key="moon"
+              label={t('sky.tileMoon')}
+              art={artMoon}
+              title={transit ? phaseLabel(transit.moonPhase, t) : undefined}
+              onClick={() => {
+                noteUse('moon')
+                onOpen('moon')
+              }}
+              className="min-h-[10.5rem]"
+              delay={60 * (i + 1)}
+            >
+              {transit && (
+                <>
+                  <span className="data text-[0.76rem] text-haze-300">
+                    {Math.round(transit.illumination)}% ·{' '}
+                    {t('dash.lunarDay', { n: fasting.tithi.day })}
+                  </span>
+                  <span className="mt-auto pe-6 pt-3 text-[0.84rem] leading-snug text-haze-100">
+                    {fasting.label}
+                  </span>
+                </>
+              )}
+            </Widget>
+              )
+            case 'tarot':
+              return (
+            <Widget
+              key="tarot"
+              label={t('dash.dailyTarot')}
+              art={artTarotDeck}
+              onClick={() => {
+                noteUse('tarot')
+                onTab('tarot')
+              }}
+              className="min-h-[10.5rem]"
+              delay={60 * (i + 1)}
+            >
+              <span className="mt-auto pe-6 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
+                {tarotDrawn ? t('dash.tarotSeen') : t('dash.tarotNew')}
               </span>
-              <span className="mt-2 block pe-2 text-[0.86rem] leading-snug text-haze-100">
-                {planetLabel(topAspects[0].transiting, t)} · {planetLabel(topAspects[0].other, t)}
+            </Widget>
+              )
+            default:
+              return (
+            <Widget
+              key="rune"
+              label={t('dash.dailyRune')}
+              art={artRuneStone}
+              onClick={() => {
+                noteUse('rune')
+                onOpen('runes')
+              }}
+              className="min-h-[10.5rem]"
+              delay={60 * (i + 1)}
+            >
+              <span className="mt-auto pe-6 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
+                {runeDrawn ? t('dash.runeSeen') : t('dash.runeNew')}
               </span>
-              <span className="mt-auto pe-6 pt-2 text-[0.76rem] leading-snug text-haze-300">
-                {t('sky.transitsCount', { n: aspects.length })}
-              </span>
-            </>
-          ) : (
-            <span className="mt-1 pe-6 font-serif text-[1.15rem] leading-snug text-[color:var(--rz-ivory)]">
-              {t('sky.transitsEmpty')}
-            </span>
-          )}
-        </Widget>
-
-        {/* moon & fasting */}
-        <Widget
-          label={t('sky.tileMoon')}
-          art={artMoon}
-          title={transit ? phaseLabel(transit.moonPhase, t) : undefined}
-          onClick={() => onOpen('moon')}
-          className="min-h-[10.5rem]"
-          delay={120}
-        >
-          {transit && (
-            <>
-              <span className="data text-[0.76rem] text-haze-300">
-                {Math.round(transit.illumination)}% ·{' '}
-                {t('dash.lunarDay', { n: fasting.tithi.day })}
-              </span>
-              <span className="mt-auto pe-6 pt-3 text-[0.84rem] leading-snug text-haze-100">
-                {fasting.label}
-              </span>
-            </>
-          )}
-        </Widget>
-
-        {/* tarot + rune — big hero art */}
-        <Widget
-          label={t('dash.dailyTarot')}
-          art={artTarotDeck}
-          onClick={() => onTab('tarot')}
-          className="min-h-[9.5rem]"
-          delay={180}
-        >
-          <span className="mt-auto pe-6 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
-            {tarotDrawn ? t('dash.tarotSeen') : t('dash.tarotNew')}
-          </span>
-        </Widget>
-        <Widget
-          label={t('dash.dailyRune')}
-          art={artRuneStone}
-          onClick={() => onOpen('runes')}
-          className="min-h-[9.5rem]"
-          delay={240}
-        >
-          <span className="mt-auto pe-6 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
-            {runeDrawn ? t('dash.runeSeen') : t('dash.runeNew')}
-          </span>
-        </Widget>
+            </Widget>
+              )
+          }
+        })}
 
         {/* the full practice library — a slim row to close the day */}
         <button

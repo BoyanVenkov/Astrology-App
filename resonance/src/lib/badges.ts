@@ -11,6 +11,7 @@ import { bodyPosition, eclipticLongitude } from './ephemeris'
 import { levelFor, totalLight } from './progress'
 import { RUNE_KEYS } from './runes'
 import { weeksComplete } from './weekly'
+import { CONSTELLATIONS, sunSign } from './constellations'
 
 /**
  * The badge cabinet (v23). Every badge is worked out from what the user has
@@ -49,6 +50,7 @@ export const BADGES: BadgeDef[] = [
   { id: 's30', group: 'streak', mark: '30' },
   { id: 's100', group: 'streak', mark: '100' },
   { id: 's365', group: 'streak', mark: '365' },
+  { id: 'constellation', group: 'streak', mark: '✷' },
 
   { id: 'mood1', group: 'mood', mark: '◐' },
   { id: 'mood30', group: 'mood', mark: '30' },
@@ -206,6 +208,7 @@ export function badgeProgress(input: BadgeInput): Record<string, BadgeProgress> 
     s30: n(best, 30),
     s100: n(best, 100),
     s365: n(best, 365),
+    constellation: n(best, (CONSTELLATIONS[sunSign(profile)] ?? CONSTELLATIONS.Aries).stars.length),
     mood1: n(moodDays, 1),
     mood30: n(moodDays, 30),
     mood100: n(moodDays, 100),

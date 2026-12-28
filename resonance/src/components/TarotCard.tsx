@@ -3,6 +3,8 @@ import { cardName, type Suit, type TarotCard } from '../lib/tarot'
 import { useT } from '../lib/i18n'
 import { GOLD, INK } from './tarotArt'
 import { TarotScene } from './tarotScenes'
+import { cardBackDef } from '../lib/cardBacks'
+import { useAppStore } from '../store/useAppStore'
 
 /**
  * A tarot card — an illustrated moonlit-engraving scene (see `tarotScenes`),
@@ -47,47 +49,35 @@ export function TarotCardFace({
 export function TarotCardBack({
   className,
   style,
+  variant,
 }: {
   className?: string
   style?: CSSProperties
+  /** A card back id; defaults to the one the user chose. */
+  variant?: string
 }) {
+  const chosen = useAppStore((s) => s.extras.cardBack)
+  const isPro = useAppStore((s) => s.tier === 'pro')
+  const def = cardBackDef(variant ?? (chosen === 'gilded' && !isPro ? null : chosen))
+  const ink = def.ink
+  const gid = `tc-back-${def.id}`
   return (
     <svg viewBox="0 0 200 340" className={className} style={style} aria-hidden>
       <defs>
-        <radialGradient id="tc-back" cx="50%" cy="42%" r="72%">
-          <stop offset="0%" stopColor="#242f63" />
-          <stop offset="100%" stopColor="#05070f" />
+        <radialGradient id={gid} cx="50%" cy="42%" r="72%">
+          <stop offset="0%" stopColor={def.bg[0]} />
+          <stop offset="100%" stopColor={def.bg[1]} />
         </radialGradient>
       </defs>
-      <rect x="2" y="2" width="196" height="336" rx="16" fill="url(#tc-back)" />
-      <rect
-        x="7"
-        y="7"
-        width="186"
-        height="326"
-        rx="12"
-        fill="none"
-        stroke={GOLD}
-        strokeOpacity="0.75"
-        strokeWidth="1.6"
-      />
-      <rect
-        x="12"
-        y="12"
-        width="176"
-        height="316"
-        rx="9"
-        fill="none"
-        stroke={GOLD}
-        strokeOpacity="0.25"
-        strokeWidth="1"
-      />
-      <g stroke={GOLD} strokeOpacity="0.26" strokeWidth="1" fill="none">
+      <rect x="2" y="2" width="196" height="336" rx="16" fill={`url(#${gid})`} />
+      <rect x="7" y="7" width="186" height="326" rx="12" fill="none" stroke={ink} strokeOpacity="0.75" strokeWidth="1.6" />
+      <rect x="12" y="12" width="176" height="316" rx="9" fill="none" stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+      <g stroke={ink} strokeOpacity="0.26" strokeWidth="1" fill="none">
         {Array.from({ length: 7 }).map((_, i) => (
           <circle key={i} cx="100" cy="170" r={14 + i * 21} />
         ))}
       </g>
-      <g stroke={GOLD} strokeOpacity="0.5" strokeWidth="1" fill="none">
+      <g stroke={ink} strokeOpacity="0.5" strokeWidth="1" fill="none">
         {Array.from({ length: 12 }).map((_, i) => {
           const a = (i * Math.PI) / 6
           return (
@@ -98,11 +88,22 @@ export function TarotCardBack({
           )
         })}
       </g>
-      <path
-        d="M100 148c1.7 8.6 4.7 11.6 13 13-8.3 1.4-11.3 4.4-13 13-1.7-8.6-4.7-11.6-13-13 8.3-1.4 11.3-4.4 13-13Z"
-        fill={GOLD}
-      />
-      <circle cx="100" cy="116" r="2.4" fill={GOLD} />
+      {def.motif === 'star' ? (
+        <path
+          d="M100 148c1.7 8.6 4.7 11.6 13 13-8.3 1.4-11.3 4.4-13 13-1.7-8.6-4.7-11.6-13-13 8.3-1.4 11.3-4.4 13-13Z"
+          fill={ink}
+        />
+      ) : def.motif === 'ring' ? (
+        <>
+          <circle cx="100" cy="161" r="17" fill={ink} fillOpacity="0.9" />
+          <circle cx="104" cy="158" r="16" fill={def.bg[1]} />
+        </>
+      ) : (
+        <text x="100" y="172" textAnchor="middle" dominantBaseline="middle" fontSize="34" fill={ink} fontFamily="serif">
+          {def.motif}
+        </text>
+      )}
+      <circle cx="100" cy="116" r="2.4" fill={ink} />
       <circle cx="100" cy="224" r="2.4" fill={INK} fillOpacity="0.6" />
     </svg>
   )

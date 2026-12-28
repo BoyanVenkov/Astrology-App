@@ -49,6 +49,11 @@ export type NavSub =
   | 'journal'
   | 'mood'
   | 'settings'
+  | 'badges'
+  | 'moonstamps'
+  | 'deck'
+  | 'week'
+  | 'letter'
 
 interface LayoutProps {
   active: TabKey

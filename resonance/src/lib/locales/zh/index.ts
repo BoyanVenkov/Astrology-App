@@ -15,6 +15,8 @@ import { screens } from './screens'
 import { oracle } from './oracle'
 import { yoga } from './yoga'
 import { path } from './path'
+import { collect } from './collect'
+import { more } from './more'
 
 /**
  * 简体中文。Every module is a complete `Record<…Key, string>`, so a missing
@@ -38,4 +40,6 @@ export const zh: Partial<Record<MessageKey, string>> = {
   ...oracle,
   ...yoga,
   ...path,
+  ...collect,
+  ...more,
 }

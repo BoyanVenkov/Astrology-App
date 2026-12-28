@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { useEntitlements } from '../lib/premium'
 import {
@@ -19,6 +19,7 @@ import type { MessageKey } from '../lib/locales/en'
 import { planetSymbol } from '../data/esoteric'
 import { ASPECT_GLYPH } from '../lib/astrology'
 import { AddPerson } from './AddPerson'
+import { InvitePanel } from './InvitePanel'
 import { Screen } from './Screen'
 import { TrashIcon } from './icons'
 import { Chip, GlyphBadge, ListRow } from './ui'
@@ -343,20 +344,15 @@ export function Compatibility({ onBack, onUpgrade }: CompatibilityProps) {
   const people = useAppStore((s) => s.people)
   const removePerson = useAppStore((s) => s.removePerson)
   const editProfile = useAppStore((s) => s.editProfile)
+  const invites = useAppStore((s) => s.extras.invites)
 
   const [selected, setSelected] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
 
-  const person = people.find((p) => p.id === selected) ?? null
-
-  // The Sky tile is the only normal entry point and already gates this, but
-  // that's UI-only — self-gate here too so this Pro screen can't be reached
-  // (e.g. by driving `sub` state directly) and shown for free.
-  useEffect(() => {
-    if (!isPro) onUpgrade(t('sky.reasonCompat'))
-  }, [isPro, onUpgrade, t])
-
-  if (!isPro) return null
+  // Pro reads everyone; free reads the people unlocked with an invite code.
+  const visible = isPro ? people : people.filter((p) => invites.includes(p.id))
+  const person = visible.find((p) => p.id === selected) ?? null
+  const startAdding = () => (isPro ? setAdding(true) : onUpgrade(t('sky.reasonCompat')))
 
   if (!profile) {
     return (
@@ -404,12 +400,12 @@ export function Compatibility({ onBack, onUpgrade }: CompatibilityProps) {
     )
   }
 
-  if (!adding && people.length === 0) {
+  if (!adding && visible.length === 0) {
     return (
       <Screen
         eyebrow={t('scr.compat.eyebrow')}
         title={t('sky.tileCompat')}
-        subtitle={t('sky.tileCompatSubPro')}
+        subtitle={isPro ? t('sky.tileCompatSubPro') : t('inv.screenSub')}
         onBack={onBack}
         align="center"
       >
@@ -417,15 +413,16 @@ export function Compatibility({ onBack, onUpgrade }: CompatibilityProps) {
         <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
           <button
             type="button"
-            onClick={() => setAdding(true)}
+            onClick={startAdding}
             className="btn-gold min-h-12 px-6 text-[0.95rem]"
           >
-            {t('scr.compat.addSomeone')}
+            {isPro ? t('scr.compat.addSomeone') : t('inv.addPro')}
           </button>
           <p className="text-center text-[0.8rem] leading-relaxed text-haze-400">
             {t('scr.compat.addSub')}
           </p>
         </div>
+        <InvitePanel onRedeemed={setSelected} />
         <p className="px-1 text-center text-[11px] leading-relaxed text-haze-500">
           {t('scr.compat.interpretNote')}
         </p>
@@ -462,7 +459,7 @@ export function Compatibility({ onBack, onUpgrade }: CompatibilityProps) {
     >
       <MeetingSpheres className="max-w-[20rem]" />
       <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {people.map((p, i) => (
+        {visible.map((p, i) => (
           <li key={p.id} className="relative">
             <ListRow
               delay={i * 40}
@@ -490,19 +487,20 @@ export function Compatibility({ onBack, onUpgrade }: CompatibilityProps) {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
         <button
           type="button"
-          onClick={() => setAdding(true)}
+          onClick={startAdding}
           className="btn-gold min-h-12 px-6 text-[0.95rem]"
         >
-          {t('scr.compat.addAnother')}
+          {isPro ? t('scr.compat.addAnother') : t('inv.addPro')}
         </button>
         <button
           type="button"
-          onClick={() => setSelected(people[0].id)}
+          onClick={() => setSelected(visible[0].id)}
           className="btn-ghost min-h-12 rounded-full px-6 text-[0.95rem] text-[#f6ecd2]"
         >
           {t('scr.compat.viewReading')}
         </button>
       </div>
+      <InvitePanel onRedeemed={setSelected} />
     </Screen>
   )
 }

@@ -15,6 +15,8 @@ import { screens } from './screens'
 import { oracle } from './oracle'
 import { yoga } from './yoga'
 import { path } from './path'
+import { collect } from './collect'
+import { more } from './more'
 
 /**
  * العربية (من اليمين إلى اليسار). كل وحدة هي `Record<…Key, string>` كاملة، فأي
@@ -37,4 +39,6 @@ export const ar: Partial<Record<MessageKey, string>> = {
   ...oracle,
   ...yoga,
   ...path,
+  ...collect,
+  ...more,
 }

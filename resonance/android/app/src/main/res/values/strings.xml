@@ -4,4 +4,8 @@
     <string name="title_activity_main">Resonance</string>
     <string name="package_name">com.venkovdigital.resonance</string>
     <string name="custom_url_scheme">com.venkovdigital.resonance</string>
+    <string name="widget_brand">✦ RESONANCE</string>
+    <string name="widget_label">Resonance · Today</string>
+    <string name="widget_description">Your hand-written reading for the day, from the real sky.</string>
+    <string name="widget_fallback">Tap for today’s reading</string>
 </resources>

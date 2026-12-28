@@ -12,6 +12,8 @@ import { subscriptionManagementUrl } from '../lib/revenuecat'
 import { GlobeIcon } from './icons'
 import { Screen } from './Screen'
 import { TimeField } from './DateTimeField'
+import { IntentionSetting } from './IntentionAsk'
+import { pinWidget, widgetSupported } from '../lib/widget'
 
 interface SettingsProps {
   onBack: () => void
@@ -128,6 +130,7 @@ export function Settings({ onBack, onUpgrade, onAuth, onLanguage }: SettingsProp
   const { isPro } = useEntitlements()
 
   const [notice, setNotice] = useState<string | null>(null)
+  const [widgetNote, setWidgetNote] = useState<string | null>(null)
   const [locMsg, setLocMsg] = useState<string | null>(null)
   const [locBusy, setLocBusy] = useState(false)
   const [manageBusy, setManageBusy] = useState(false)
@@ -205,6 +208,12 @@ export function Settings({ onBack, onUpgrade, onAuth, onLanguage }: SettingsProp
             </span>
             <span className="shrink-0 text-sm text-haze-400">{languageName}</span>
           </button>
+        </Row>
+      </Section>
+
+      <Section title={t('int.settings')}>
+        <Row>
+          <IntentionSetting />
         </Row>
       </Section>
 
@@ -458,6 +467,30 @@ export function Settings({ onBack, onUpgrade, onAuth, onLanguage }: SettingsProp
           </>
         )}
       </Section>
+
+      {widgetSupported() && (
+        <Section title={t('wid.title')}>
+          <Row>
+            <div className="flex items-center justify-between gap-3 py-3">
+              <span>
+                <span className="block text-sm text-haze-100">{t('wid.row')}</span>
+                <span className="block text-xs text-haze-400">{widgetNote ?? t('wid.rowSub')}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  void pinWidget(t).then((ok) => {
+                    if (!ok) setWidgetNote(t('wid.manual'))
+                  })
+                }
+                className="btn-ghost shrink-0 rounded-full px-4 py-2 text-[0.85rem]"
+              >
+                {t('wid.add')}
+              </button>
+            </div>
+          </Row>
+        </Section>
+      )}
 
       <Section title={t('set.birthChart')}>
         <Row>

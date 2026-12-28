@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import {
   cardText,
@@ -29,6 +29,8 @@ import { useT, type TFn } from '../lib/i18n'
 import { spreadUnlocked, useEntitlements } from '../lib/premium'
 import { localDayKey } from '../lib/timezone'
 import { LockIcon } from './icons'
+import { isGildedDraw } from '../lib/collection'
+import { shareDailyCard } from '../lib/shareCards'
 import { BackButton } from './Screen'
 import { FeatureRow } from './FeatureRow'
 import { TarotCardBack, TarotCardFace } from './TarotCard'
@@ -215,6 +217,81 @@ function OracleResult({ q, card, t }: { q: string; card: DrawnCard; t: TFn }) {
 
 /* ---------------------------------------------------------------- reader */
 
+/** After the daily card turns: gilded? new to the deck? a familiar face? — and share it. */
+function DrawMoment({
+  drawn,
+  slot,
+  onUpgrade,
+  t,
+}: {
+  drawn: DrawnCard
+  slot: React.RefObject<HTMLDivElement | null>
+  onUpgrade?: (reason?: string) => void
+  t: TFn
+}) {
+  const { isPro } = useEntitlements()
+  const item = useAppStore((s) => s.collection.tarot[drawn.card.id])
+  const found = useAppStore((s) => Object.keys(s.collection.tarot).length)
+  const today = localDayKey()
+  const gilded = isGildedDraw(today, drawn.card.id)
+  const text = cardText(drawn.card, t)
+  const [busy, setBusy] = useState(false)
+
+  const share = async () => {
+    setBusy(true)
+    try {
+      await shareDailyCard({
+        svg: slot.current?.querySelector('.tf-side-face svg') ?? null,
+        eyebrow: t('tr.dailyTitle'),
+        name: text.name,
+        keywords: text.keywords.slice(0, 3).join(' · '),
+        line: drawn.reversed ? text.reversed : text.upright,
+        gilded: gilded && isPro ? t('gild.label') : undefined,
+        caption: t('share.cardCaption', { card: text.name }),
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      {gilded ? (
+        <div
+          className="animate-rise-in rounded-2xl border border-[rgba(232,194,116,0.5)] p-4 text-center"
+          style={{ background: 'radial-gradient(120% 140% at 50% 0%, rgba(232,194,116,0.16), rgba(10,12,30,0.8) 70%)' }}
+        >
+          <p className="font-serif text-[1.2rem] text-gilded">✦ {t('gild.title')}</p>
+          <p className="mx-auto mt-1 max-w-[34ch] text-[0.86rem] leading-snug text-haze-200">
+            {isPro ? t('gild.kept') : t('gild.free')}
+          </p>
+          {!isPro && (
+            <button
+              type="button"
+              onClick={() => onUpgrade?.(t('gild.reason'))}
+              className="btn-primary mt-3 px-6 py-2.5 text-[0.9rem]"
+            >
+              {t('gild.keep')}
+            </button>
+          )}
+        </div>
+      ) : item && item.first === today && item.count === 1 ? (
+        <p className="text-center text-[0.86rem] text-[color:var(--rz-gold)]">✦ {t('gild.newCard', { n: found })}</p>
+      ) : item && item.count >= 2 ? (
+        <p className="text-center text-[0.86rem] text-haze-300">{t('gild.again', { n: item.count })}</p>
+      ) : null}
+      <button
+        type="button"
+        onClick={share}
+        disabled={busy}
+        className="btn-ghost mx-auto rounded-full px-5 py-2.5 text-[0.88rem] disabled:opacity-50"
+      >
+        ↗ {t('share.card')}
+      </button>
+    </div>
+  )
+}
+
 export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps) {
   const t = useT()
   const profile = useAppStore((s) => s.profile)
@@ -233,6 +310,7 @@ export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps
     [profile],
   )
 
+  const slotRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>('daily')
   const [dailyUp, setDailyUp] = useState(drawnDay === today)
 
@@ -313,7 +391,11 @@ export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps
             </p>
           </header>
 
-          <div className="relative mx-auto w-[210px]">
+          <div
+            ref={slotRef}
+            className="relative mx-auto w-[210px] rounded-[17px]"
+            style={dailyUp && isGildedDraw(today, d.card.id) ? { boxShadow: '0 0 0 2px var(--rz-gold), 0 0 34px -4px rgba(232,194,116,0.7)' } : undefined}
+          >
             <span
               aria-hidden
               className="animate-pulse-glow pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
@@ -332,7 +414,10 @@ export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps
         </div>
 
         {dailyUp ? (
-          <Interpretation drawn={d} t={t} />
+          <>
+            <DrawMoment drawn={d} slot={slotRef} onUpgrade={onUpgrade} t={t} />
+            <Interpretation drawn={d} t={t} />
+          </>
         ) : (
           <p className="text-center text-sm text-haze-400">{t('tr.tapTurn')}</p>
         )}
