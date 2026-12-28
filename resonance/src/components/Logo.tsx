@@ -3,6 +3,8 @@ import type { SVGProps } from 'react'
 type MarkProps = SVGProps<SVGSVGElement> & {
   /** Gentle breathing pulse — for splash / onboarding, never for chrome. */
   animated?: boolean
+  /** Small sizes (the header): fuller rings, so the mark doesn't fade into a faint smudge. */
+  vivid?: boolean
 }
 
 /**
@@ -13,7 +15,7 @@ type MarkProps = SVGProps<SVGSVGElement> & {
  * legible from a 16px favicon to a full-screen splash. Inherits `currentColor`
  * so it takes the gold chrome, the daily hue, or plain white unchanged.
  */
-export function ResonanceMark({ animated, className, ...props }: MarkProps) {
+export function ResonanceMark({ animated, vivid, className, ...props }: MarkProps) {
   return (
     <svg
       viewBox="0 0 48 48"
@@ -29,7 +31,7 @@ export function ResonanceMark({ animated, className, ...props }: MarkProps) {
       {...props}
     >
       {/* outer field */}
-      <circle cx="24" cy="24" r="22.5" strokeWidth={1} opacity={0.32} />
+      <circle cx="24" cy="24" r="22.5" strokeWidth={1} opacity={vivid ? 0.6 : 0.32} />
       {/* orbital rings — broken, counter-posed, a note ringing out */}
       <circle
         cx="24"
@@ -37,14 +39,14 @@ export function ResonanceMark({ animated, className, ...props }: MarkProps) {
         r="18"
         strokeDasharray="42 14.55"
         strokeDashoffset="28.3"
-        opacity={0.6}
+        opacity={vivid ? 0.9 : 0.6}
       />
       <circle
         cx="24"
         cy="24"
         r="12.5"
         strokeDasharray="29 10.27"
-        opacity={0.85}
+        opacity={vivid ? 1 : 0.85}
         transform="rotate(45 24 24)"
       />
       {/* two bodies riding the ring */}
@@ -55,7 +57,7 @@ export function ResonanceMark({ animated, className, ...props }: MarkProps) {
         r="1.1"
         fill="currentColor"
         stroke="none"
-        opacity={0.7}
+        opacity={vivid ? 1 : 0.7}
       />
       {/* the still point */}
       <path
@@ -82,19 +84,27 @@ export function ResonanceLockup({
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <ResonanceMark
-        className={compact ? 'h-4 w-4' : 'h-5 w-5'}
+        vivid
+        strokeWidth={2.2}
+        className={compact ? 'h-5 w-5' : 'h-6 w-6'}
         style={{
-          color: 'var(--rz-gold)',
-          filter: 'drop-shadow(0 0 12px var(--rz-gold-glow))',
+          color: 'var(--rz-gold-hi)',
+          filter: 'drop-shadow(0 0 10px var(--rz-gold-glow))',
         }}
       />
+      {/* v26: solid champagne + a soft dark halo instead of the gilded gradient — the gradient's
+          dark-gold end sank into the warm glow at the top of the screen at 12px */}
       <span
-        className={`text-gilded font-bold uppercase ${
+        className={`font-bold uppercase ${
           compact
-            ? 'text-[10px] tracking-[0.32em]'
-            : 'text-[12px] tracking-[0.34em]'
+            ? 'text-[11px] tracking-[0.3em]'
+            : 'text-[13.5px] tracking-[0.3em]'
         }`}
-        style={{ marginRight: '-0.34em' }}
+        style={{
+          marginRight: '-0.3em',
+          color: 'var(--rz-gold-hi)',
+          textShadow: '0 1px 8px rgba(3, 4, 12, 0.85), 0 0 14px rgba(232, 194, 116, 0.28)',
+        }}
       >
         Resonance
       </span>

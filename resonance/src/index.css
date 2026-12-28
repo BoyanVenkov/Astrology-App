@@ -170,7 +170,9 @@
   /* A pre-baked frost, not a live backdrop blur: sixteen cards each re-blurring what scrolled
      beneath them, every frame, at 3x density, was the second-largest cause of scroll jank on
      phones. A slightly denser fill reads the same on this dark sky. */
-  background-color: rgba(10, 15, 36, 0.74);
+  /* v26: 0.74 → 0.88. At 0.74 a quarter of whatever lay behind showed through, so the same card
+     read crisp over the night sky and murky over a photo (the tarot candles, the hero moon). */
+  background-color: rgba(10, 15, 36, 0.88);
   background-image: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.034) 0%,

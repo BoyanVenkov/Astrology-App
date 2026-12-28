@@ -42,13 +42,15 @@ export default {
           900: '#4a3717',
         },
         /* Muted ink for body copy / secondary UI data. Kept legible against the
-           near-black ground — 400/500 are the "quiet" steps, still readable. */
+           near-black ground — 400/500 are the "quiet" steps, still readable.
+           v26: one step brighter (contrast on a card: 300 10:1, 400 8.4:1, 500 6.6:1) —
+           on a phone at everyday brightness the old 400/500 made whole boxes read as dim. */
         haze: {
           100: '#e9edfa',
           200: '#cbd3e8',
-          300: '#a6b1d1',
-          400: '#8794b6',
-          500: '#727f9f',
+          300: '#b4bedb',
+          400: '#a3aecd',
+          500: '#8e9abb',
         },
       },
       fontFamily: {
