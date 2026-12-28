@@ -257,7 +257,22 @@ export interface SavedPerson extends BirthProfile {
 
 /* ----------------------------------------------------------------- practice */
 
-export type Mood = 'bright' | 'calm' | 'clear' | 'heavy' | 'anxious' | 'tired'
+export type Mood =
+  | 'bright'
+  | 'inspired'
+  | 'loving'
+  | 'calm'
+  | 'clear'
+  | 'grateful'
+  | 'tired'
+  | 'heavy'
+  | 'lonely'
+  | 'anxious'
+  | 'frustrated'
+  | 'overwhelmed'
+
+/** The optional "what's it about?" answer to a mood check-in. */
+export type MoodTopic = 'love' | 'work' | 'family' | 'health' | 'money' | 'sleep' | 'none'
 
 /** An end-of-day mood check-in (one per day, latest wins). */
 export interface MoodEntry {
@@ -267,6 +282,8 @@ export interface MoodEntry {
   day: string
   mood: Mood
   note?: string
+  /** What the mood is about, if the user said. */
+  about?: MoodTopic
 }
 
 export type PracticeKind = 'breath' | 'meditation' | 'frequency' | 'yoga'
@@ -405,6 +422,60 @@ export interface StreakGuard {
   notice: { day: string; kind: 'shield' | 'relit'; streak: number } | null
 }
 
+/** One collected item: when it was first and last found, and how often. */
+export interface CollectedItem {
+  /** Local day `YYYY-MM-DD` it was first found. */
+  first: string
+  /** Local day it was last found. */
+  last: string
+  /** How many days it has been found on. */
+  count: number
+}
+
+/**
+ * Everything the user has found through the daily draws — the Deck, Rune Bag
+ * and Crystal Cabinet (shown from v23; recorded from v21 so they open full).
+ */
+export interface Collection {
+  /** Keyed by tarot card id. */
+  tarot: Record<string, CollectedItem>
+  /** Keyed by rune key. */
+  rune: Record<string, CollectedItem>
+  /** Keyed by crystal name. */
+  crystal: Record<string, CollectedItem>
+}
+
+export type CollectionKind = keyof Collection
+
+/** What the user did on one local day — Light is computed from these flags. */
+export interface DayLight {
+  mood?: 1
+  /** the check-in had a written note */
+  note?: 1
+  card?: 1
+  rune?: 1
+  /** opened the day's reading */
+  reading?: 1
+  /** a new- or full-Moon ritual */
+  moon?: 1
+  /** minutes practised */
+  min?: number
+}
+
+/** "Your Path": activity per day, quests met, gifts opened, level celebrated. */
+export interface Progress {
+  /** Keyed by local day `YYYY-MM-DD`. */
+  days: Record<string, DayLight>
+  /** Quest id → the day it was met. */
+  quests: Record<string, string>
+  /** Day → Light the cosmic gift gave. */
+  gifts: Record<string, number>
+  /** The highest level whose celebration has been shown. */
+  levelSeen: number
+  /** History from before levels existed has been counted. */
+  backfilled: boolean
+}
+
 export interface ResonanceSession {
   id: string
   /** ISO timestamp for when this session began. */
@@ -486,6 +557,14 @@ export interface ResonanceSession {
    * those languages and can guess wrong. Never used for anything astrological.
    */
   pronounGender: 'unspecified' | 'male' | 'female'
+  /** Cards, runes and crystals found through the daily draws. */
+  collection: Collection
+  /** The user switched off anonymous usage stats in Settings. */
+  statsOff: boolean
+  /** Light, levels and quests. */
+  progress: Progress
+  /** The aura glow the user chose to wear (unlocked by levels); null = natural. */
+  auraGlow: string | null
 }
 
 /** A cached Oracle AI (Claude-generated) reading — see `components/OracleAI.tsx`. */

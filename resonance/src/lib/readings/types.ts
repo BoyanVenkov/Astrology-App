@@ -1,4 +1,5 @@
 import type { BodyName } from '../ephemeris'
+import type { Mood } from '../../types/resonance'
 
 /**
  * The hand-written reading library: one entry per moving planet × natal
@@ -38,3 +39,26 @@ export const comboKey = (
   aspectName: string,
   natal: BodyName,
 ): ComboKey => `${transiting}-${familyOf(aspectName)}-${natal}`
+
+/** The four elements, for the Moon's sign today. */
+export type Element = 'fire' | 'earth' | 'air' | 'water'
+
+/** The written answer to a mood check-in, keyed `${mood}-${element}`. */
+export type MoodLines = Record<`${Mood}-${Element}`, string>
+
+const ELEMENT_OF: Record<string, Element> = {
+  Aries: 'fire',
+  Leo: 'fire',
+  Sagittarius: 'fire',
+  Taurus: 'earth',
+  Virgo: 'earth',
+  Capricorn: 'earth',
+  Gemini: 'air',
+  Libra: 'air',
+  Aquarius: 'air',
+  Cancer: 'water',
+  Scorpio: 'water',
+  Pisces: 'water',
+}
+
+export const elementOf = (sign: string): Element => ELEMENT_OF[sign] ?? 'water'

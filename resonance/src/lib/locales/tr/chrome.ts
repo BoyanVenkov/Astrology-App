@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Yükselt',
   'set.manageSubscription': 'Aboneliği Google Play’de yönet →',
   'set.data': 'Veri',
+  'set.stats': 'Anonim kullanım istatistikleri',
+  'set.statsHint': 'Hangi özelliklerin kullanıldığını görmemize yardımcı olur. Ad, e-posta, doğum bilgisi veya konum yok.',
   'set.eraseAll': 'Bu cihazdaki tüm verileri sil',
   'set.accountDeleted': 'Hesap silindi.',
   'set.deletionIssue': 'Silme sorunu: {message}',

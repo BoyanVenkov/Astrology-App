@@ -10,6 +10,7 @@ import { aspectNoteLabel } from './horoscope'
 import { loadReadingLibrary, lookupReading, type ReadingEntry, type ReadingLibrary } from './readings'
 import { practiceStreak, practicedToday } from './streak'
 import { localDayKey } from './timezone'
+import { track } from './analytics'
 import { useAppStore } from '../store/useAppStore'
 
 /**
@@ -298,6 +299,7 @@ export async function syncNotifications(
 export async function enableNotifications(t: TFn): Promise<boolean> {
   if (!isNative()) return true
   const res = await LocalNotifications.requestPermissions().catch(() => null)
+  track('notif_permission', { granted: res?.display === 'granted' })
   if (res?.display !== 'granted') return false
 
   await ensureChannel()

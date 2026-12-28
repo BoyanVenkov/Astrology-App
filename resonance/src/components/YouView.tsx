@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
 import { useAppStore } from '../store/useAppStore'
-import { Aura } from './Aura'
-import { ChakraBody } from './ChakraBody'
-import { useChakraField } from '../lib/chakraField'
 import { computeAura } from '../lib/aura'
-import { auraLabel, moodLabel, signLabel, useT, type TFn } from '../lib/i18n'
+import { moodLabel, signLabel, useLocaleTag, useT, type TFn } from '../lib/i18n'
+import { enableNotifications, syncNotifications } from '../lib/notifications'
+import { AURA_GLOWS, glowColor, QUESTS } from '../lib/progress'
+import { haptic } from '../lib/haptics'
+import { chakraColor } from '../lib/resonanceData'
+import { chakraName, levelTitle, nextName, usePath } from '../lib/usePath'
+import type { MessageKey } from '../lib/locales/en'
+import { PathRing } from './PathRing'
 import { practiceStreak } from '../lib/streak'
 import { localDayKey } from '../lib/timezone'
 import { useEntitlements } from '../lib/premium'
@@ -12,12 +16,16 @@ import { useAuth } from '../lib/auth'
 import { zodiacGlyph } from '../lib/resonanceData'
 import { GlyphBadge, ListRow } from './ui'
 import { MoonShieldRow } from './StreakGuard'
-import { GearIcon, JournalIcon, LockIcon, PulseIcon, SparkIcon } from './icons'
+import { CheckIcon, FlameIcon, JournalIcon, LockIcon, PulseIcon, SparkIcon } from './icons'
 
 interface YouViewProps {
   onOpen: (view: 'journal' | 'mood' | 'settings') => void
   onUpgrade: () => void
   onAuth: () => void
+  /** Jump to the Readings tab (for the "draw your first card" quest). */
+  onCards?: () => void
+  /** Open the practice picker (for the practice quests). */
+  onPractice?: () => void
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -45,8 +53,146 @@ function RowIcon({ children }: { children: ReactNode }) {
   )
 }
 
-export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
+/** One tile in the stats row. */
+function Stat({ label, value, sub, onClick, icon }: {
+  label: string
+  value: ReactNode
+  sub?: string
+  onClick?: () => void
+  icon?: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="glass-panel card-press flex flex-col items-start gap-1 p-3.5 text-start"
+    >
+      <span className="flex items-center gap-1 text-[0.74rem] font-medium text-haze-300">
+        {icon}
+        <span className="inline-block first-letter:uppercase">{label}</span>
+      </span>
+      <span className="font-serif text-[1.55rem] leading-none text-gilded">{value}</span>
+      {sub && <span className="data text-[0.7rem] text-haze-400">{sub}</span>}
+    </button>
+  )
+}
+
+/** The aura glows the levels unlock: wear one, see what the next level brings. */
+function GlowPicker({ levelIndex }: { levelIndex: number }) {
+  const t = useT()
+  const worn = useAppStore((s) => s.auraGlow)
+  const setAuraGlow = useAppStore((s) => s.setAuraGlow)
+  const current = glowColor(worn, levelIndex) ? worn : null
+  const options: { key: string | null; color: string; level: number }[] = [
+    { key: null, color: 'rgba(255,255,255,0.35)', level: 0 },
+    ...AURA_GLOWS,
+  ]
+  return (
+    <section className="glass-panel animate-rise-in p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-serif text-[1.2rem] text-gilded">{t('glow.title')}</h2>
+        <span className="text-[0.75rem] text-haze-400">{t('glow.hint')}</span>
+      </div>
+      <div className="mt-3 grid grid-cols-7 gap-1.5">
+        {options.map((o) => {
+          const open = levelIndex >= o.level
+          const on = current === o.key
+          const name = o.key ? t(`glow.${o.key}` as MessageKey) : t('glow.natural')
+          return (
+            <button
+              key={o.key ?? 'natural'}
+              type="button"
+              disabled={!open}
+              aria-pressed={on}
+              aria-label={open ? name : `${name} · ${t('glow.locked', { n: o.level + 1 })}`}
+              onClick={() => {
+                haptic('tap')
+                setAuraGlow(o.key)
+              }}
+              className="flex flex-col items-center gap-1.5 rounded-xl py-1.5 transition active:scale-95 disabled:active:scale-100"
+            >
+              <span
+                className="grid h-9 w-9 place-items-center rounded-full"
+                style={{
+                  background: open
+                    ? `radial-gradient(circle at 35% 30%, #fff8, ${o.color} 45%, color-mix(in srgb, ${o.color} 40%, #05060f))`
+                    : 'rgba(255,255,255,0.05)',
+                  boxShadow: on
+                    ? `0 0 0 2px #05060f, 0 0 0 3.5px ${o.key ? o.color : 'var(--rz-gold)'}, 0 0 14px ${o.color}`
+                    : 'inset 0 0 0 1px rgba(255,255,255,0.12)',
+                }}
+              >
+                {!open && <LockIcon className="h-3.5 w-3.5 text-haze-500" />}
+              </span>
+              <span className={`text-[0.62rem] leading-tight ${on ? 'text-[color:var(--rz-gold)]' : open ? 'text-haze-300' : 'text-haze-500'}`}>
+                {open ? name : t('glow.locked', { n: o.level + 1 })}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+/** The first-week quests, with what each pays; tapping one takes you to it. */
+function BeginnersPath({ actions }: { actions: Partial<Record<string, () => void>> }) {
+  const t = useT()
+  const { quests } = usePath()
+  const done = QUESTS.filter((q) => quests[q.id]).length
+  if (done === QUESTS.length) return null
+  return (
+    <section className="glass-panel animate-rise-in p-4">
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <h3 className="font-serif text-[1.25rem] text-gilded">{t('quest.title')}</h3>
+        <span className="data text-[0.8rem] text-haze-300">
+          {done}/{QUESTS.length}
+        </span>
+      </div>
+      <p className="mt-0.5 px-1 text-[0.8rem] text-haze-400">
+        {t('quest.sub', { done, total: QUESTS.length })}
+      </p>
+      <ul className="mt-3 flex flex-col gap-1.5">
+        {QUESTS.map((q) => {
+          const ok = !!quests[q.id]
+          const go = actions[q.id]
+          return (
+            <li key={q.id}>
+              <button
+                type="button"
+                disabled={ok || !go}
+                onClick={go}
+                className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start transition enabled:active:bg-white/5"
+              >
+                <span
+                  aria-hidden
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
+                  style={
+                    ok
+                      ? { background: 'linear-gradient(180deg, var(--rz-gold-hi), var(--rz-gold))' }
+                      : { boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.22)' }
+                  }
+                >
+                  {ok && <CheckIcon className="h-3.5 w-3.5 text-[#1a1206]" />}
+                </span>
+                <span className={`flex-1 text-[0.92rem] ${ok ? 'text-haze-400 line-through decoration-white/20' : 'text-[color:var(--rz-ivory)]'}`}>
+                  {t(`quest.${q.id}` as MessageKey)}
+                </span>
+                <span className={`data shrink-0 text-[0.8rem] font-semibold ${ok ? 'text-haze-500' : 'text-[color:var(--rz-gold)]'}`}>
+                  +{q.light} ✦
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouViewProps) {
   const t: TFn = useT()
+  const tag = useLocaleTag()
   const { status, user } = useAuth()
   const chakra = useAppStore((s) => s.chakra)
   const transit = useAppStore((s) => s.transit)
@@ -56,8 +202,9 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
   const profile = useAppStore((s) => s.profile)
   const natal = useAppStore((s) => s.natal)
   const editProfile = useAppStore((s) => s.editProfile)
+  const updateNotif = useAppStore((s) => s.updateNotificationPrefs)
   const { isPro } = useEntitlements()
-  const chakraField = useChakraField()
+  const { level, light } = usePath()
 
   const focus = chakra?.key ?? transit?.resonantChakra ?? 'heart'
   const aura = computeAura(focus, sessionLog, moodLog, covered)
@@ -67,89 +214,113 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
     .reduce((n, s) => n + s.minutes, 0)
   const totalSessions = sessionLog.filter((s) => s.completed).length
   const hasMoodToday = moodLog.some((m) => m.day === localDayKey())
-  const focusReading = chakraField.find((c) => c.focus)
   const sun = natal.find((p) => p.body === 'Sun')
   const moon = natal.find((p) => p.body === 'Moon')
+  const color = chakraColor(level.chakra)
+
+  const turnOnNotifications = async () => {
+    const granted = await enableNotifications(t)
+    if (!granted) return
+    updateNotif({ enabled: true })
+    void syncNotifications({ ...useAppStore.getState().notifications, enabled: true }, t)
+  }
+  const questActions: Partial<Record<string, () => void>> = {
+    'birth-time': editProfile,
+    'first-practice': onPractice,
+    notifications: () => void turnOnNotifications(),
+    'first-card': onCards,
+    'first-note': () => onOpen('mood'),
+    'all-practices': onPractice,
+  }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      {/* ---- who you are, in the sky ---- */}
-      <header className="glass-panel glass-gold animate-bloom-in flex items-center gap-4 p-4">
-        <GlyphBadge glyph={sun ? zodiacGlyph(sun.sign) : '✦'} size={64} />
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow-hue">{t('nav.profile')}</p>
-          <p className="mt-1 font-serif text-[1.35rem] leading-tight text-gilded">
-            {sun ? signLabel(sun.sign, t) : t('sky.addChart')}
-            {moon && (
-              <span className="text-haze-300">
-                {' · '}
-                <span aria-hidden className="font-serif">{zodiacGlyph(moon.sign)}</span>{' '}
-                {signLabel(moon.sign, t)}
-              </span>
-            )}
-          </p>
-          {profile && (
-            <p className="data mt-1 truncate text-[0.75rem] text-haze-400">
-              {profile.date} · {profile.timeKnown ? profile.time : t('scr.natal.timeUnknown')}
-              {profile.placeLabel ? ` · ${profile.placeLabel}` : ''}
-            </p>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={editProfile}
-          className="shrink-0 self-start rounded-full px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[color:var(--rz-gold)] shadow-[inset_0_0_0_1px_rgba(232,194,116,0.4)] transition hover:bg-[rgba(232,194,116,0.1)]"
-        >
-          {profile ? t('scr.natal.edit') : t('scr.natal.addDetails')}
-        </button>
-      </header>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      {/* ---- title (settings live behind the header's gear) ---- */}
+      <h1 className="px-1 font-serif text-[1.9rem] leading-tight text-gilded">{t('path.yourPath')}</h1>
 
-      {/* ---- the field today + progress ---- */}
-      <section className="animate-rise-in grid grid-cols-2 gap-3">
-        <div className="glass-panel flex flex-col items-center gap-1 p-4 text-center">
-          <Aura state={aura} size={110} className="h-20 w-20" />
-          <p className="mt-1 font-serif text-[1.05rem] leading-tight text-white">
-            {auraLabel(aura.score, t)}
-          </p>
-          <p className="data text-xs text-[#f3dca4]">{Math.round(aura.score * 100)}%</p>
-        </div>
-        <div className="glass-panel flex flex-col items-center justify-center gap-1 p-4 text-center">
-          <ChakraBody field={chakraField} size={64} className="pointer-events-none" />
-          {focusReading && (
-            <>
-              <p className="mt-1 font-serif text-[1.05rem] leading-tight text-white">
-                {focusReading.name}
-              </p>
-              <p className="text-[0.68rem] uppercase tracking-[0.1em] text-haze-300">
-                {focusReading.state}
-              </p>
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => onOpen('journal')}
-          className="glass-panel card-lift card-press flex flex-col gap-1 p-4 text-start"
-        >
-          <span className="eyebrow">{t('you.practices')}</span>
-          <span className="font-serif text-[1.8rem] leading-none text-gilded">{totalSessions}</span>
-          <span className="data text-xs text-haze-400">
-            {totalMinutes} {t('you.minutes')}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpen('journal')}
-          className="glass-panel card-lift card-press flex flex-col gap-1 p-4 text-start"
-        >
-          <span className="eyebrow">{t('you.dayStreak')}</span>
-          <span className="font-serif text-[1.8rem] leading-none text-gilded">{streak}</span>
-        </button>
-        <MoonShieldRow className="col-span-2" />
-        <p className="col-span-2 -mt-1 px-1 text-center text-[11px] leading-snug text-haze-500">
-          {t('dash.symbolicNote')}
+      {/* ---- the path: aura avatar, level, title, Light ---- */}
+      <section
+        className="glass-panel glass-gold animate-bloom-in relative flex flex-col items-center overflow-hidden px-5 pb-5 pt-6 text-center"
+        style={{
+          backgroundImage: `radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, ${color} 22%, transparent), transparent 70%)`,
+        }}
+      >
+        <PathRing size={150} progress={level.progress} chakra={level.chakra} stroke={6} />
+        <p className="mt-4 text-[0.85rem] text-haze-300">
+          {t('path.levelOf', { n: level.index + 1, chakra: chakraName(level.chakra, t) })}
         </p>
+        <h2 className="mt-0.5 font-serif text-[2.2rem] leading-none text-gilded">{levelTitle(level, t)}</h2>
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${Math.max(3, level.progress * 100)}%`,
+              background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, var(--rz-gold)), ${color})`,
+              boxShadow: `0 0 12px ${color}`,
+            }}
+          />
+        </div>
+        <div className="mt-2 flex w-full items-center justify-between text-[0.8rem]">
+          <span className="font-semibold text-[color:var(--rz-gold)]">
+            ✦ {t('path.lightN', { n: light.toLocaleString(tag) })}
+          </span>
+          <span className="text-haze-400">
+            {t('path.toNext', {
+              n: Math.max(0, level.next - light).toLocaleString(tag),
+              next: nextName(level, t),
+            })}
+          </span>
+        </div>
       </section>
+
+      <GlowPicker levelIndex={level.index} />
+
+      {/* ---- streak · practices · minutes ---- */}
+      <section className="animate-rise-in grid grid-cols-3 gap-2.5">
+        <Stat
+          label={t('you.dayStreak')}
+          value={streak}
+          icon={<FlameIcon className="h-3.5 w-3.5 text-[#ffb35c]" />}
+          onClick={() => onOpen('journal')}
+        />
+        <Stat label={t('you.practices')} value={totalSessions} onClick={() => onOpen('journal')} />
+        <Stat label={t('you.minutes')} value={totalMinutes} onClick={() => onOpen('journal')} />
+      </section>
+      <MoonShieldRow className="-mt-2" />
+
+      <BeginnersPath actions={questActions} />
+
+      {/* ---- your chart ---- */}
+      <Group title={t('you.yourChart')}>
+        <div className="glass-panel flex items-center gap-4 p-4">
+          <GlyphBadge glyph={sun ? zodiacGlyph(sun.sign) : '✦'} size={56} />
+          <div className="min-w-0 flex-1">
+            <p className="font-serif text-[1.25rem] leading-tight text-gilded">
+              {sun ? signLabel(sun.sign, t) : t('sky.addChart')}
+              {moon && (
+                <span className="text-haze-300">
+                  {' · '}
+                  <span aria-hidden className="font-serif">{zodiacGlyph(moon.sign)}</span>{' '}
+                  {signLabel(moon.sign, t)}
+                </span>
+              )}
+            </p>
+            {profile && (
+              <p className="data mt-1 truncate text-[0.75rem] text-haze-400">
+                {profile.date} · {profile.timeKnown ? profile.time : t('scr.natal.timeUnknown')}
+                {profile.placeLabel ? ` · ${profile.placeLabel}` : ''}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={editProfile}
+            className="shrink-0 self-start rounded-full px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[color:var(--rz-gold)] shadow-[inset_0_0_0_1px_rgba(232,194,116,0.4)] transition hover:bg-[rgba(232,194,116,0.1)]"
+          >
+            {profile ? t('scr.natal.edit') : t('scr.natal.addDetails')}
+          </button>
+        </div>
+      </Group>
 
       <Group title={t('you.progress')}>
         <ListRow
@@ -158,9 +329,6 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
           sub={t('you.journalSub')}
           onClick={() => onOpen('journal')}
         />
-      </Group>
-
-      <Group title={t('you.checkIn')}>
         <ListRow
           leading={<RowIcon><PulseIcon className="h-5 w-5" /></RowIcon>}
           title={t('you.mood')}
@@ -198,12 +366,6 @@ export function YouView({ onOpen, onUpgrade, onAuth }: YouViewProps) {
             onClick={onAuth}
           />
         )}
-        <ListRow
-          leading={<RowIcon><GearIcon className="h-5 w-5" /></RowIcon>}
-          title={t('you.settings')}
-          sub={t('you.settingsSub')}
-          onClick={() => onOpen('settings')}
-        />
       </Group>
     </div>
   )

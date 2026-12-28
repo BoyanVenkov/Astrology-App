@@ -9,6 +9,7 @@ import { part as saturn } from './saturn'
 import { part as uranus } from './uranus'
 import { part as neptune } from './neptune'
 import { part as pluto } from './pluto'
+export { moodLines } from './moods'
 
 /** Every hand-written transit reading, keyed `${transiting}-${meet|tension|flow}-${natal}`. */
 export const library: ReadingLibrary = {

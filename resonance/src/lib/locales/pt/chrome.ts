@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Migrar para o Pro',
   'set.manageSubscription': 'Gerenciar assinatura no Google Play →',
   'set.data': 'Dados',
+  'set.stats': 'Estatísticas de uso anônimas',
+  'set.statsHint': 'Ajuda-nos a ver quais funções são usadas. Sem nome, e-mail, dados de nascimento ou localização.',
   'set.eraseAll': 'Apagar todos os dados neste dispositivo',
   'set.accountDeleted': 'Conta excluída.',
   'set.deletionIssue': 'Problema na exclusão: {message}',

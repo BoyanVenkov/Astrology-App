@@ -1,0 +1,131 @@
+/**
+ * v22 "Your Path": Light, levels, the daily ritual, the cosmic gift, quests,
+ * and the six moods added in v22. English-complete; other locales fall back
+ * here key by key until they ship their own `path.ts`.
+ */
+export const path = {
+  /* ---- the six new moods (the first six live in chrome / reading) ---- */
+  'mood.inspired': 'Inspired',
+  'mood.loving': 'Loving',
+  'mood.grateful': 'Grateful',
+  'mood.lonely': 'Lonely',
+  'mood.frustrated': 'Frustrated',
+  'mood.overwhelmed': 'Overwhelmed',
+  'mood.phrase.inspired': 'Inspired & creative',
+  'mood.phrase.loving': 'Loving & open-hearted',
+  'mood.phrase.grateful': 'Grateful & full',
+  'mood.phrase.lonely': 'Lonely or far away',
+  'mood.phrase.frustrated': 'Frustrated or angry',
+  'mood.phrase.overwhelmed': 'Overwhelmed',
+  'mood.preview.inspired': "we'll give the spark somewhere to go — a creative, flowing practice",
+  'mood.preview.loving': "we'll open the heart further — Heart tones and kindness",
+  'mood.preview.grateful': "we'll follow the sky with thanks — a gratitude sit",
+  'mood.preview.lonely': 'warmth first — Heart breathing and a loving-kindness meditation',
+  'mood.preview.frustrated': 'let it out on the exhale — release breathing, then something steady',
+  'mood.preview.overwhelmed': 'one thing at a time — 4-7-8 breathing and a slow body scan',
+  'rx.arriving.inspired': 'arriving inspired',
+  'rx.arriving.loving': 'arriving full of love',
+  'rx.arriving.grateful': 'arriving grateful',
+  'rx.arriving.lonely': 'arriving lonely',
+  'rx.arriving.frustrated': 'arriving frustrated',
+  'rx.arriving.overwhelmed': 'arriving overwhelmed',
+
+  /* ---- the check-in: "what's it about?" and the written answer ---- */
+  'mood.aboutQ': "What's it about?",
+  'mood.about.love': 'Love',
+  'mood.about.work': 'Work',
+  'mood.about.family': 'Family',
+  'mood.about.health': 'Health',
+  'mood.about.money': 'Money',
+  'mood.about.sleep': 'Sleep',
+  'mood.about.none': 'Nothing in particular',
+  'mood.moonLine': 'Moon in {sign} · {element}',
+  'mood.el.fire': 'fire',
+  'mood.el.earth': 'earth',
+  'mood.el.air': 'air',
+  'mood.el.water': 'water',
+  'mood.yourPractice': 'Your practice: {preview}',
+  'mood.earn': '+{n} ✦ Light',
+
+  /* ---- Light & levels ---- */
+  'path.light': 'Light',
+  'path.lightN': '{n} Light',
+  'path.levelN': 'Level {n}',
+  'path.levelOf': 'Level {n} · {chakra}',
+  'path.toNext': '{n} Light to {next}',
+  'path.luminary': 'Luminary {n}',
+  'path.title.0': 'Seeker',
+  'path.title.1': 'Dreamer',
+  'path.title.2': 'Kindler',
+  'path.title.3': 'Healer',
+  'path.title.4': 'Voice',
+  'path.title.5': 'Seer',
+  'path.title.6': 'Oracle',
+  'path.title.luminary': 'Luminary',
+  'path.streakN': '{n}-day streak',
+  'path.yourPath': 'Your Path',
+  'path.today': '+{n} today',
+
+  /* ---- today's ritual ---- */
+  'ritual.title': "Today's ritual",
+  'ritual.sub': 'Three small steps. Finish them to open your cosmic gift.',
+  'ritual.step.mood': 'Check in',
+  'ritual.step.card': 'Draw your card',
+  'ritual.step.practice': 'A 1-minute practice',
+  'ritual.open': 'Open your cosmic gift',
+  'ritual.done': 'Ritual complete',
+  'ritual.gotLight': 'Your gift gave +{n} Light',
+  'ritual.next': 'Your next gift opens at midnight',
+  'ritual.tomorrow': 'Tomorrow',
+
+  /* ---- the cosmic gift ---- */
+  'gift.eyebrow': 'Cosmic gift',
+  'gift.tap': 'Tap to open',
+  'gift.light': '+{n} Light',
+  'gift.rare': 'A rare gift — double Light',
+  'gift.body': 'For showing up today. Your path grows brighter.',
+  'gift.cta': 'Keep going',
+
+  /* ---- level up ---- */
+  'lvl.eyebrow': 'Level up',
+  'lvl.newTitle': 'New title: {title}',
+  'lvl.unlocked': 'Unlocked: {item}',
+  'lvl.next': 'Next: {chakra} at {n} Light',
+  'lvl.cta': 'Continue',
+  'lvl.wear': 'Wear the new glow',
+
+  /* ---- aura glows (Your Path) ---- */
+  'glow.title': 'Aura glow',
+  'glow.hint': 'Each level unlocks one',
+  'glow.natural': 'Natural',
+  'glow.locked': 'Level {n}',
+  'glow.ember': 'Ember',
+  'glow.sun': 'Sun',
+  'glow.rose': 'Rose',
+  'glow.lapis': 'Lapis',
+  'glow.indigo': 'Indigo',
+  'glow.crown': 'Crown',
+  'unlock.ember': 'Ember aura glow',
+  'unlock.sun': 'Sun aura glow',
+  'unlock.rose': 'Rose aura glow',
+  'unlock.lapis': 'Lapis aura glow',
+  'unlock.indigo': 'Indigo aura glow',
+  'unlock.crown': 'Gilded Crown aura',
+
+  /* ---- Beginner's Path ---- */
+  'quest.title': "Beginner's Path",
+  'quest.sub': '{done} of {total} done · bonus Light for each',
+  'quest.birth-time': 'Add your birth time',
+  'quest.first-practice': 'Finish your first practice',
+  'quest.notifications': 'Turn on notifications',
+  'quest.first-card': 'Draw your first card',
+  'quest.first-note': 'Write a note when you check in',
+  'quest.all-practices': 'Try all 4 practice types',
+  'quest.three-rituals': 'Complete 3 daily rituals',
+  'quest.done': 'Quest complete',
+
+  /* ---- You tab ---- */
+  'you.yourChart': 'Your chart',
+} as const
+
+export type PathKey = keyof typeof path

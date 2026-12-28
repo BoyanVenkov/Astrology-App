@@ -14,6 +14,7 @@ import { rewards } from './rewards'
 import { screens } from './screens'
 import { oracle } from './oracle'
 import { yoga } from './yoga'
+import { path } from './path'
 
 /**
  * Français. Every module is a complete `Record<…Key, string>`, so a missing
@@ -36,4 +37,5 @@ export const fr: Partial<Record<MessageKey, string>> = {
   ...screens,
   ...oracle,
   ...yoga,
+  ...path,
 }

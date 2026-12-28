@@ -114,7 +114,8 @@ export function buildPrescription(
 
   const arriving = mood ? t(`rx.arriving.${mood}` as MessageKey) : ''
   const need = mood ? MOOD_NEED[mood] : null
-  const soften = need === 'settle' || need === 'ground' || need === 'restore'
+  const soften =
+    need === 'settle' || need === 'ground' || need === 'restore' || need === 'release'
 
   const common = {
     minutes,

@@ -73,6 +73,10 @@ export function Horoscope({ onBack, onRitual, onUpgrade }: HoroscopeProps) {
   useEffect(() => {
     if (!isPro) onUpgrade(t('sky.reasonHoroscope'))
   }, [isPro, onUpgrade, t])
+  const noteReading = useAppStore((s) => s.noteReading)
+  useEffect(() => {
+    if (isPro) noteReading()
+  }, [isPro, noteReading])
 
   const transit = useAppStore((s) => s.transit)
   const chakra = useAppStore((s) => s.chakra)

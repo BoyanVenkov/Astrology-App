@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Pandisha hadi Pro',
   'set.manageSubscription': 'Dhibiti usajili katika Google Play →',
   'set.data': 'Data',
+  'set.stats': 'Takwimu za matumizi bila jina',
+  'set.statsHint': 'Hutusaidia kuona vipengele vinavyotumika. Hakuna jina, barua pepe, data ya kuzaliwa wala mahali.',
   'set.eraseAll': 'Futa data yote katika kifaa hiki',
   'set.accountDeleted': 'Akaunti imefutwa.',
   'set.deletionIssue': 'Tatizo la kufuta: {message}',

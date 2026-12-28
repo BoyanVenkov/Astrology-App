@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { buildQuickHoroscope } from '../lib/horoscope'
 import { useT } from '../lib/i18n'
@@ -26,6 +27,11 @@ export function QuickHoroscope({
   const suggestedPattern = useAppStore((s) => s.suggestedPattern)
   const transitHouses = useAppStore((s) => s.transitHouses)
   const library = useReadingLibrary()
+  const noteReading = useAppStore((s) => s.noteReading)
+  // reading the day's horoscope earns its Light once a day
+  useEffect(() => {
+    if (transit && chakra) noteReading()
+  }, [transit, chakra, noteReading])
 
   if (!transit || !chakra) return null
 

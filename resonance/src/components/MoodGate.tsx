@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { useDayHue } from '../lib/dayhue'
-import { transitTitle, useT } from '../lib/i18n'
+import { signLabel, transitTitle, useT } from '../lib/i18n'
 import { MOOD_LIST, MOOD_META } from '../lib/aura'
 import { localDayKey } from '../lib/timezone'
 import { ResonanceMark } from './Logo'
-import type { Mood } from '../types/resonance'
+import type { Mood, MoodTopic } from '../types/resonance'
+import { elementOf, useMoodLines } from '../lib/readings'
+import { LIGHT } from '../lib/progress'
 import type { MessageKey } from '../lib/locales/en'
 import { SceneBackdrop } from './SceneBackdrop'
+
+const TOPICS: MoodTopic[] = ['love', 'work', 'family', 'health', 'money', 'sleep', 'none']
 
 interface MoodGateProps {
   onDone: () => void
@@ -26,11 +30,23 @@ export function MoodGate({ onDone }: MoodGateProps) {
   const logMood = useAppStore((s) => s.logMood)
   const dismissMoodGate = useAppStore((s) => s.dismissMoodGate)
 
+  const sky = useAppStore((s) => s.sky)
+  const lines = useMoodLines()
   const [mood, setMood] = useState<Mood | null>(null)
+  const [about, setAbout] = useState<MoodTopic | null>(null)
+
+  const moon = sky.find((p) => p.body === 'Moon')
+  const element = moon ? elementOf(moon.sign) : null
+  const answer = mood && element ? (lines?.[`${mood}-${element}`] ?? null) : null
 
   const commit = () => {
     if (mood) {
-      logMood({ at: new Date().toISOString(), day: localDayKey(), mood })
+      logMood({
+        at: new Date().toISOString(),
+        day: localDayKey(),
+        mood,
+        ...(about ? { about } : {}),
+      })
     }
     dismissMoodGate()
     onDone()
@@ -72,7 +88,7 @@ export function MoodGate({ onDone }: MoodGateProps) {
         </p>
       )}
 
-      <div className="mt-7 grid grid-cols-2 gap-2.5">
+      <div className="mt-6 grid grid-cols-3 gap-2">
         {MOOD_LIST.map((m) => {
           const meta = MOOD_META[m]
           const on = m === mood
@@ -80,8 +96,11 @@ export function MoodGate({ onDone }: MoodGateProps) {
             <button
               key={m}
               type="button"
-              onClick={() => setMood(m)}
-              className="flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-start transition active:scale-[0.98]"
+              onClick={() => {
+                setMood(m)
+                setAbout(null)
+              }}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-2.5 text-center transition active:scale-[0.97]"
               style={{
                 borderColor: on
                   ? meta.color
@@ -92,14 +111,14 @@ export function MoodGate({ onDone }: MoodGateProps) {
               }}
             >
               <span
-                className="h-3.5 w-3.5 shrink-0 rounded-full"
+                className="h-3 w-3 shrink-0 rounded-full"
                 style={{
                   background: meta.color,
                   boxShadow: on ? `0 0 14px ${meta.color}` : `0 0 6px ${meta.color}66`,
                 }}
               />
               <span
-                className={`font-serif text-base ${on ? 'text-white' : 'text-haze-200'}`}
+                className={`text-[0.84rem] leading-tight ${on ? 'text-white' : 'text-haze-200'}`}
               >
                 {t(`mood.${m}` as MessageKey)}
               </span>
@@ -108,14 +127,61 @@ export function MoodGate({ onDone }: MoodGateProps) {
         })}
       </div>
 
-      <div className="mt-6 min-h-[3rem] text-center">
+      <div className="mt-5 min-h-[3rem]">
         {mood && (
-          <p className="animate-rise-in text-sm leading-relaxed text-haze-300">
-            {t('mood.you', {
-              mood: t(`mood.${mood}` as MessageKey),
-              preview: t(`mood.preview.${mood}` as MessageKey),
-            })}
-          </p>
+          <div key={mood} className="animate-rise-in">
+            <p className="text-center text-[0.8rem] font-medium text-haze-300">{t('mood.aboutQ')}</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {TOPICS.map((k) => {
+                const on = k === about
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setAbout(on ? null : k)}
+                    className={`rounded-full border px-3 py-1.5 text-[0.8rem] transition active:scale-[0.97] ${on ? 'text-white' : 'text-haze-200'}`}
+                    style={{
+                      borderColor: on ? MOOD_META[mood].color : 'rgba(255,255,255,0.12)',
+                      background: on
+                        ? `color-mix(in srgb, ${MOOD_META[mood].color} 16%, transparent)`
+                        : 'rgba(255,255,255,0.03)',
+                    }}
+                  >
+                    {t(`mood.about.${k}` as MessageKey)}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div
+              className="mt-4 rounded-2xl border px-4 py-3.5 text-start"
+              style={{
+                borderColor: `color-mix(in srgb, ${MOOD_META[mood].color} 40%, transparent)`,
+                background: `linear-gradient(180deg, color-mix(in srgb, ${MOOD_META[mood].color} 10%, transparent), rgba(255,255,255,0.02))`,
+              }}
+            >
+              {moon && element && (
+                <p className="text-[0.74rem] font-medium text-[color:var(--rz-lilac)]">
+                  {t('mood.moonLine', {
+                    sign: signLabel(moon.sign, t),
+                    element: t(`mood.el.${element}` as MessageKey),
+                  })}
+                </p>
+              )}
+              <p className="mt-1 font-serif text-[1.02rem] leading-snug text-[color:var(--rz-ivory)]">
+                {answer ??
+                  t('mood.you', {
+                    mood: t(`mood.${mood}` as MessageKey),
+                    preview: t(`mood.preview.${mood}` as MessageKey),
+                  })}
+              </p>
+              {answer && (
+                <p className="mt-2 text-[0.82rem] leading-snug text-haze-300">
+                  {t('mood.yourPractice', { preview: t(`mood.preview.${mood}` as MessageKey) })}
+                </p>
+              )}
+            </div>
+          </div>
         )}
       </div>
 
@@ -132,6 +198,11 @@ export function MoodGate({ onDone }: MoodGateProps) {
         }}
       >
         {t('mood.enter')}
+        {mood && (
+          <span className="ms-2 font-normal normal-case tracking-normal opacity-80">
+            · {t('mood.earn', { n: LIGHT.mood })}
+          </span>
+        )}
       </button>
       <button
         type="button"

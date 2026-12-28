@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Uppgradera till Pro',
   'set.manageSubscription': 'Hantera prenumeration i Google Play →',
   'set.data': 'Data',
+  'set.stats': 'Anonym användningsstatistik',
+  'set.statsHint': 'Hjälper oss att se vilka funktioner som används. Inget namn, ingen e-post, inga födelsedata eller plats.',
   'set.eraseAll': 'Radera all data på den här enheten',
   'set.accountDeleted': 'Kontot raderat.',
   'set.deletionIssue': 'Problem vid radering: {message}',

@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Pro में अपग्रेड करें',
   'set.manageSubscription': 'Google Play में सदस्यता प्रबंधित करें →',
   'set.data': 'डेटा',
+  'set.stats': 'गुमनाम उपयोग आँकड़े',
+  'set.statsHint': 'इससे हमें पता चलता है कि कौन-सी सुविधाएँ इस्तेमाल होती हैं। नाम, ईमेल, जन्म विवरण या स्थान नहीं।',
   'set.eraseAll': 'इस डिवाइस का सारा डेटा मिटाएँ',
   'set.accountDeleted': 'खाता हटा दिया गया।',
   'set.deletionIssue': 'हटाने में समस्या: {message}',

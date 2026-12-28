@@ -36,6 +36,10 @@ import { useLiveLocation, useLiveSky } from './lib/liveSky'
 import { syncNotifications } from './lib/notifications'
 import { useRevenueCat } from './lib/revenuecat'
 import { useCloudSync } from './lib/sync'
+import { screenName, track, useAnalytics } from './lib/analytics'
+import { usePath, useQuestSync } from './lib/usePath'
+import { LevelUp } from './components/LevelUp'
+import { LightToast } from './components/LightToast'
 import { usePrescription } from './lib/prescription'
 import { useEntitlements } from './lib/premium'
 import { useOverlayOpen } from './lib/overlayLock'
@@ -144,6 +148,15 @@ function App() {
   useNotificationSync()
   useAuthDeepLink()
   useCloudSync()
+  useAnalytics(screenName(tab, sub))
+  useQuestSync()
+  const { level } = usePath()
+  const levelSeen = useAppStore((s) => s.progress.levelSeen)
+  useEffect(() => {
+    if (paywall) track('paywall_view', { from: screenName(tab, sub) })
+    // only when the paywall opens, not when the screen behind it changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paywall])
   useRevenueCat(auth.status === 'loading' ? undefined : (auth.user?.id ?? null))
 
   useEffect(() => {
@@ -379,6 +392,8 @@ function App() {
             onOpen={push}
             onUpgrade={() => openPaywall()}
             onAuth={() => setAuthOpen('backup')}
+            onCards={() => goTab('tarot')}
+            onPractice={() => setPracticeOpen(true)}
           />
         )}
       </Layout>
@@ -418,6 +433,16 @@ function App() {
       {notifInvite && (proWelcomeSeen || !isPro) && !paywall && !authOpen && !langOpen && (
         <NotifInvite />
       )}
+
+      {/* a new level: celebrated once, after any one-time welcome screens */}
+      {level.index > levelSeen &&
+        (proWelcomeSeen || !isPro) &&
+        !notifInvite &&
+        !paywall &&
+        !authOpen &&
+        !langOpen && <LevelUp level={level} />}
+
+      <LightToast />
     </>
   )
 }

@@ -40,6 +40,9 @@ import artMoon from '../assets/art/icon-moon.webp'
 import artMeditate from '../assets/art/icon-meditate.webp'
 import artBreathe from '../assets/art/icon-breathe.webp'
 import { hexToHue } from '../lib/color'
+import { PathBar } from './PathBar'
+import { DailyRitual } from './DailyRitual'
+import { GiftReveal } from './GiftReveal'
 
 interface DashboardProps {
   onRitual: (preset: RitualPreset) => void
@@ -136,6 +139,8 @@ export function Dashboard({
   const covered = useAppStore((s) => s.streakGuard.covered)
   const tarotDrawnDay = useAppStore((s) => s.tarotDrawnDay)
   const runeDrawnDay = useAppStore((s) => s.runeDrawnDay)
+  const noteReading = useAppStore((s) => s.noteReading)
+  const [giftOpen, setGiftOpen] = useState(false)
 
   const [bucket, setBucket] = useState(() => Math.floor(Date.now() / 300_000))
   useEffect(() => {
@@ -210,6 +215,18 @@ export function Dashboard({
 
   return (
     <div className="flex flex-col gap-5 md:gap-6">
+      {/* your path: level ring, title, Light, streak */}
+      <PathBar onOpen={() => onTab('you')} />
+
+      {/* the daily loop — right under the path, so the day's goal is the first thing seen: check in → card → 1-minute practice → cosmic gift */}
+      <DailyRitual
+        onCheckIn={() => onOpen('mood')}
+        onCard={() => onTab('tarot')}
+        onPractice={() => onRitual({ mode: 'breath', minutes: 1, skipIntro: true })}
+        onGift={() => setGiftOpen(true)}
+      />
+      {giftOpen && <GiftReveal onClose={() => setGiftOpen(false)} />}
+
       {vocSoon && (
         <button
           type="button"
@@ -394,7 +411,10 @@ export function Dashboard({
           <Widget
             label={t('scr.quick.eyebrow')}
             art={artHoroscope}
-            onClick={() => onOpen('horoscope')}
+            onClick={() => {
+              noteReading()
+              onOpen('horoscope')
+            }}
             className="col-span-2 min-h-[11.5rem]"
             locked={!isPro}
           >

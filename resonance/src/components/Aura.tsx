@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import type { AuraState } from '../lib/aura'
 import artOrb from '../assets/art/orb-aura.webp'
 
@@ -16,6 +16,9 @@ interface AuraProps {
  */
 export function Aura({ state, size = 200, className = '' }: AuraProps) {
   const { score, hue } = state
+  // unique per instance: two auras on one screen (Today's path ring and the aura tile)
+  // must not share one gradient, or both take the first one's colour
+  const haloId = `aura-halo-${useId().replace(/:/g, '')}`
   const reducedMotion = useMemo(
     () =>
       typeof window !== 'undefined' &&
@@ -57,7 +60,7 @@ export function Aura({ state, size = 200, className = '' }: AuraProps) {
     >
       <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 h-full w-full">
         <defs>
-          <radialGradient id="aura-halo" cx="50%" cy="50%" r="50%">
+          <radialGradient id={haloId} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={hue} stopOpacity={glow * 0.5} />
             <stop offset="70%" stopColor={hue} stopOpacity={glow * 0.15} />
             <stop offset="100%" stopColor={hue} stopOpacity={0} />
@@ -68,7 +71,7 @@ export function Aura({ state, size = 200, className = '' }: AuraProps) {
           cx={c}
           cy={c}
           r={haloR}
-          fill="url(#aura-halo)"
+          fill={`url(#${haloId})`}
           className={reducedMotion ? '' : 'animate-aura-breathe'}
           style={{ transformOrigin: 'center' }}
         />

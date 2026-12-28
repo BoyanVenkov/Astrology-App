@@ -6,15 +6,21 @@ import type { BreathPatternKey, MeditationStyleKey, Mood } from '../types/resona
  * practice is chosen from both.
  */
 
-export type MoodNeed = 'settle' | 'ground' | 'restore' | 'follow' | 'amplify'
+export type MoodNeed = 'settle' | 'ground' | 'restore' | 'release' | 'follow' | 'amplify'
 
 export const MOOD_NEED: Record<Mood, MoodNeed> = {
   anxious: 'settle', // wired → down-regulate firmly
+  overwhelmed: 'settle', // too much → 4·7·8 and a body scan
+  frustrated: 'release', // charged → let it out on the exhale, then steady
   heavy: 'ground', // low → slow, warm, grounding
+  lonely: 'ground', // disconnected → warmth, the heart, kindness
   tired: 'restore', // depleted → short and soft
   calm: 'follow', // steady → do what the sky suggests
   clear: 'follow', // focused → follow the sky, can go longer
+  grateful: 'follow', // open → follow the sky, with thanks
   bright: 'amplify', // energised → lean into the sky's charge
+  inspired: 'amplify', // creative → give the spark somewhere to go
+  loving: 'amplify', // warm-hearted → open the heart further
 }
 
 /** The breath pattern the mood calls for, given what the sky suggested. */
@@ -30,6 +36,8 @@ export function moodBreath(
       return 'coherent' // slow 5·5
     case 'restore':
       return 'exhale' // long, easy exhale
+    case 'release':
+      return 'sigh' // double inhale, long sigh out — lets the charge go
     case 'amplify':
       return skyPattern === 'relax' || skyPattern === 'exhale'
         ? 'coherent'
@@ -44,11 +52,19 @@ export function moodMeditation(mood: Mood | null): MeditationStyleKey {
   switch (mood) {
     case 'anxious':
       return 'breath-awareness'
+    case 'overwhelmed':
+      return 'body-scan'
+    case 'frustrated':
+      return 'mountain'
     case 'heavy':
       return 'body-scan'
+    case 'lonely':
+    case 'loving':
+      return 'metta'
     case 'tired':
       return 'safe-place'
     case 'bright':
+    case 'grateful':
       return 'gratitude'
     default:
       return 'chakra'

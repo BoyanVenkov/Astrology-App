@@ -1,6 +1,6 @@
 # Resonance roadmap — after the holiday
 
-Made 24 Dec 2026, updated 27 Dec. Nothing here is built yet. We go through it together and you approve each release before work starts.
+Made 24 Dec 2026, updated 28 Dec. v21 is built and waiting to ship (all 298 readings written in English and Bulgarian). **Section 8 is the detailed plan for the engaging layer: levels, more moods, collections.** You approve each release before work starts.
 
 ## 0. What you asked for (27 Dec recap)
 - **Premium, hand-written readings.** No AI-generated text and no generic templates. Every reading is written once, by us, and ships inside the app.
@@ -126,9 +126,10 @@ If notifications get annoying, people switch them all off or uninstall, and push
 | Release | Theme | What's in it |
 |---|---|---|
 | **v21** | **Reasons to come back** | Notifications on by default (asked in onboarding) · "Tomorrow" teaser · evening streak saver · yearly-first paywall with 7-day trial · Moon Shield + relight · birthday moment · hand-written readings part 1 (English + Bulgarian) · load only the phone's language · usage stats |
-| **v22** | **Collect & level up** | Path levels + aura avatar + head start · level-up moments · daily ritual + cosmic gift · Your Deck + gilded cards · Rune Bag · Crystal Cabinet · Moon Stamps · constellation streak · weekly challenges · cosmetic unlocks · readings in more languages |
-| **v23** | **Share & grow** | Share cards + cosmic signature · compatibility invites · rating prompt · Meta SDK · paywall at "wow" moments · sky seasons + badges |
-| **v24** | **Feels like mine** | Onboarding intention · weekly review · Today adapts · tarot spread patterns + astrology links · remaining languages · home-screen widget |
+| **v22** | **Level up & moods** (section 8) | 12 moods + "what's it about?" + an instant written answer · Light + 7 chakra levels + titles · level-up celebration · daily ritual + cosmic gift · Beginner's Path quests · new Today header · You tab becomes "Your Path" |
+| **v23** | **Collect** (section 8) | Your Deck + gilded cards · Rune Bag · Crystal Cabinet · Moon Stamps · constellation streak · badge cabinet · weekly challenges · mood patterns · readings in the other 13 languages |
+| **v24** | **Share & grow** | Share cards + cosmic signature · compatibility invites · rating prompt · Meta SDK · paywall at "wow" moments · sky seasons |
+| **v25** | **Feels like mine** | Onboarding intention · weekly review · Today adapts · tarot spread patterns + astrology links · home-screen widget |
 
 **Your tasks (Play Console / accounts):**
 - [ ] Add a 7-day free trial to the yearly plan (before v21 now).
@@ -206,6 +207,8 @@ After P1–P6 → **"go v21"**.
 | 8 | me + **you** | I build the v21 AAB; **you** upload it | — |
 
 ### v22: Collect & level up
+> **Updated 28 Dec:** this is now split into v22 (Level up & moods) and v23 (Collect). The detailed steps are in section 8.7; Share & grow moves to v24 and Feels like mine to v25.
+
 1. **Me:** preview boards of the new You tab (level, aura avatar, collections). **You approve the look first.**
 2. **Me:** the Light and levels engine. Existing users get Light for their past practice history, so nobody starts at zero.
 3. **Me:**
@@ -262,14 +265,16 @@ These are starting values. We tune them after a few weeks of real use.
 A typical engaged day is 80–120 Light. New users start with the first level 30% full. Existing users get Light for their past practice history.
 
 ### Levels: the chakra path
-| Level | Title | Light needed | About when (at ~100 a day) | Unlocks (cosmetic only) |
+*(Updated 28 Dec: faster early levels, so people level up on day 1.)*
+
+| Level | Title | Light needed | About when | Unlocks (cosmetic only) |
 |---|---|---|---|---|
-| 1 Root | Seeker | 0 | day 1 | — |
-| 2 Sacral | Dreamer | 300 | day 3 | "Ember" aura glow |
-| 3 Solar Plexus | Kindler | 800 | ~1 week | "Sun" card back |
-| 4 Heart | Healer | 1,600 | ~2 weeks | "Rose" aura |
-| 5 Throat | Voice | 2,800 | ~4 weeks | "Lapis" accent theme |
-| 6 Third Eye | Seer | 4,500 | ~6 weeks | "Indigo Veil" card back |
+| 1 Root | Seeker | 0 | install | — |
+| 2 Sacral | Dreamer | 150 | **day 1** | "Ember" aura glow |
+| 3 Solar Plexus | Kindler | 500 | ~day 4 | "Sun" card back |
+| 4 Heart | Healer | 1,200 | ~day 10 | "Rose" aura + Rose Gold theme |
+| 5 Throat | Voice | 2,400 | ~3 weeks | "Lapis" theme |
+| 6 Third Eye | Seer | 4,200 | ~6 weeks | "Indigo Veil" card back |
 | 7 Crown | Oracle | 7,000 | ~10 weeks | "Gilded Crown" aura |
 | Luminary I, II, III… | Luminary | +3,000 each | after that | a star per level |
 
@@ -294,3 +299,120 @@ The aura orb takes the colour of your current level's chakra.
 | Void-of-course Moon / Moon sign change | Off by default for new users | Can be switched on in Settings |
 
 Scheduled 14 days ahead and refreshed every time the app opens or you finish a practice. No guilt wording, ever.
+
+---
+
+## 8. v22 + v23 plan: the engaging layer (28 Dec)
+
+The goal: every day has **something to do, something to win, and something to come back for tomorrow.** Everything below is free for everyone except where it says Pro.
+
+### 8.1 The daily loop, on screen
+**Today, top to bottom:**
+1. **Header:** your aura avatar with a **level ring** around it (Light towards the next level), the streak flame, and your title, e.g. "Healer · Heart".
+2. **Today's ritual:** 3 small steps with a progress ring: check in → draw your card → a 1-minute practice. Finishing all 3 opens the **cosmic gift**.
+3. **Today's horoscope** (the hand-written reading).
+4. Everything else, as now.
+
+- **After the ritual is done,** the top card turns into "Tomorrow" (a teaser from your real sky) and "Your next gift opens at midnight".
+- **Every action shows a small "+10 ✦ Light" toast** with a soft haptic tap, so progress is felt instantly.
+
+### 8.2 Moods: 6 → 12, plus "what's it about?"
+**The new check-in grid, grouped by energy (6 new moods marked ✚):**
+
+| Energy | Moods |
+|---|---|
+| High & good | Bright · ✚ Inspired · ✚ Loving |
+| Steady | Calm · Clear · ✚ Grateful |
+| Low | Tired · Heavy · ✚ Lonely |
+| Wired | Anxious · ✚ Frustrated · ✚ Overwhelmed |
+
+- **Each mood gets its own colour and glowing orb.** Old check-ins keep working.
+- **Optional second tap, "What's it about?":** Love · Work · Family · Health · Money · Sleep · Nothing in particular.
+- **An instant written answer:** one hand-written line for each mood and today's Moon element (12 × 4 = 48 lines, English + Bulgarian), plus the practice that fits:
+
+| Mood | Practice it leads to |
+|---|---|
+| Lonely | Heart breathing + loving-kindness meditation |
+| Frustrated | A new "release" breath (strong exhale) + a short yoga flow |
+| Overwhelmed | 4-7-8 breathing + body scan |
+| Inspired | Sacral frequency + a creative journal prompt |
+| Loving | Heart frequency (639 Hz) |
+| Grateful | Gratitude meditation |
+
+- **Mood patterns (v23):** they unlock after 14 check-ins, with a counter like "5 more check-ins to unlock your Moon pattern". They show:
+  - your mood by Moon phase ("You're calmest around the full Moon");
+  - your mood by weekday;
+  - which transits line up with your hard days (Pro);
+  - a mood calendar, with one dot per day in the mood's colour.
+- **The readings remember you:** "You've felt anxious about work 3 times this week. Mercury square your Saturn explains why."
+
+### 8.3 Level up
+- **Light** comes from real actions (rule sheet, section 7). New in this plan:
+  - **Beginner's Path:** 7 one-time quests for the first week, each worth bonus Light:
+
+    | Quest | Light |
+    |---|---|
+    | Add your birth time | 50 |
+    | Finish your first practice | 50 |
+    | Turn on notifications | 20 |
+    | Draw your first card | 20 |
+    | Write your first journal entry | 30 |
+    | Try all 4 practice types | 60 |
+    | Complete 3 daily rituals | 70 |
+
+  - **Weekly challenges (v23):** 3 a week, refreshed on Monday. For example: "Check in 5 days", "3 Heart practices", "Draw 5 cards". Each pays Light, and finishing all 3 earns a badge.
+- **Pacing target:** level 2 on day 1, level 3 in the first week, Heart in about 10 days, Crown in about 10 weeks, then Luminary stars. A yearly subscriber always has a next step.
+- **Level-up celebration:** a full screen with the new chakra colour, a haptic, a soft chime, the new title and the cosmetic unlocked.
+- **Existing users get credit:** Light is calculated from their past practices, moods and journal entries, so nobody starts at zero. Our first customers will jump straight to a higher level.
+
+### 8.4 Collect (v23)
+1. **Your Deck (78 cards):** every daily draw adds the card. Unfound cards are silhouettes, with counts like "Major Arcana 9/22". Each card page shows when you first drew it, how often, and your notes.
+2. **Rune Bag (24)** and **Crystal Cabinet:** the same idea.
+3. **Moon Stamps:** set an intention at the new Moon and look back at it at the full Moon. 13 a year.
+4. **Constellation streak:** each practice day lights a star in your Sun sign's constellation.
+5. **Badge cabinet (~40 badges):** milestones (1st, 10th, 100th practice), streaks (7, 30, 100, 365 days), the sky (Mercury retrograde survivor, eclipse witness), collections (Major Arcana complete), moods (30 check-ins), explorer (all practice types).
+6. **Gilded cards (Pro):** about 1 in 15 draws is a gold-foil version.
+
+**Head start for the Deck:** v21 will already start quietly recording which card, rune and crystal each person draws. When the Deck ships in v23, people open it and find their cards already in it.
+
+### 8.5 You tab → "Your Path"
+- **Top:** aura avatar, level and title, Light to the next level.
+- **Then:** This week (challenges) → Collections (4 tiles with counts) → Badges → Mood patterns → Stats.
+- **Account and Settings** move behind a gear icon at the top, so the tab is about *you*, not admin.
+
+### 8.6 What makes people pay happily
+- **Free:** all levels, collections, streaks, moods and basic mood patterns. These bring people back; a user who comes back every day is the one who eventually pays.
+- **Pro adds:**
+  - gilded cards and the gilded collection;
+  - the deep meaning of every card in your Deck, plus your history with it;
+  - extra themes and aura effects;
+  - the transit ↔ mood link in mood patterns;
+  - the monthly letter;
+  - everything Pro has today (full readings, all spreads, yoga, compatibility).
+- **Honest upsell moments:**
+  - a free user's draw comes out gilded: "A gilded card appeared ✦ Keep it with Pro";
+  - right after a level-up celebration;
+  - when mood patterns unlock.
+- **Never:** selling Light, paid streak repair, paid loot boxes, fake timers or guilt messages.
+
+### 8.7 Order of work
+1. **Ship v21 first.** It adds usage stats, and without them we can't tell whether v22 works. I also add the silent draw recording (8.4).
+2. **v22 previews.** I screenshot the new Today header with the ritual, the 12-mood check-in with its instant answer, the level-up celebration, the cosmic gift and the "Your Path" tab. **You approve the look.**
+3. **v22 build,** with screenshots after each part:
+   - the Light engine with backfill;
+   - levels, celebration and Beginner's Path;
+   - the daily ritual and cosmic gift;
+   - the 12 moods, tags and 48 written mood answers (English + Bulgarian);
+   - the Today header and "Your Path";
+   - all new UI text in 15 languages.
+4. **v22 AAB** → you upload.
+5. **v23:** collections, badges, weekly challenges, mood patterns, and readings in the other 13 languages. By then everyone has 2+ weeks of moods and draws, so the patterns and the Deck open already full.
+
+### 8.8 How we'll know it works
+| Number | Where | Target |
+|---|---|---|
+| Day-1 return | usage stats | 40%+ |
+| Day-7 return | usage stats | 20%+ |
+| Check-ins per active user per week | usage stats | 4+ |
+| Daily ritual completion | usage stats | 30%+ of daily users |
+| Trial starts | RevenueCat | from v21's trial |

@@ -323,6 +323,8 @@ export const chrome = {
   'set.upgrade': 'Upgrade',
   'set.manageSubscription': 'Manage subscription in Google Play →',
   'set.data': 'Data',
+  'set.stats': 'Anonymous usage stats',
+  'set.statsHint': 'Helps us see which features people use. No name, email, birth data or location.',
   'set.eraseAll': 'Erase all data on this device',
   'set.accountDeleted': 'Account deleted.',
   'set.deletionIssue': 'Deletion issue: {message}',

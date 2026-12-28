@@ -117,6 +117,8 @@ export function Settings({ onBack, onUpgrade, onAuth, onLanguage }: SettingsProp
   const updateAudioPreferences = useAppStore((s) => s.updateAudioPreferences)
   const notifications = useAppStore((s) => s.notifications)
   const updateNotificationPrefs = useAppStore((s) => s.updateNotificationPrefs)
+  const statsOff = useAppStore((s) => s.statsOff)
+  const setStatsOff = useAppStore((s) => s.setStatsOff)
   const profile = useAppStore((s) => s.profile)
   const angles = useAppStore((s) => s.angles)
   const editProfile = useAppStore((s) => s.editProfile)
@@ -595,6 +597,14 @@ export function Settings({ onBack, onUpgrade, onAuth, onLanguage }: SettingsProp
       </Section>
 
       <Section title={t('set.data')}>
+        <Row>
+          <Toggle
+            on={!statsOff}
+            onChange={(v) => setStatsOff(!v)}
+            label={t('set.stats')}
+            hint={t('set.statsHint')}
+          />
+        </Row>
         <Row>
           <button
             type="button"

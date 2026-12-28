@@ -13,6 +13,7 @@ import { rewards } from './rewards'
 import { screens } from './screens'
 import { oracle } from './oracle'
 import { yoga } from './yoga'
+import { path } from './path'
 
 /**
  * English is the source catalogue. Its keys are the type every other locale
@@ -36,6 +37,7 @@ export const en = {
   ...screens,
   ...oracle,
   ...yoga,
+  ...path,
 } as const
 
 export type MessageKey = keyof typeof en

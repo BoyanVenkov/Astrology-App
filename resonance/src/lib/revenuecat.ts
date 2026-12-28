@@ -9,6 +9,7 @@ import {
   type PurchasesError,
   type PurchasesPackage,
 } from '@revenuecat/purchases-capacitor'
+import { track } from './analytics'
 import { useAppStore } from '../store/useAppStore'
 
 /**
@@ -129,10 +130,12 @@ export async function buyPackage(pkg: PurchasesPackage): Promise<PurchaseOutcome
     const { customerInfo } = await Purchases.purchasePackage({ aPackage: pkg })
     const ok = hasPro(customerInfo)
     if (ok) useAppStore.getState().setTier('pro')
+    track('purchase', { plan: pkg.packageType, ok })
     return { ok, cancelled: false }
   } catch (e) {
     const err = e as Partial<PurchasesError>
     if (err.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
+      track('purchase', { plan: pkg.packageType, ok: false, cancelled: true })
       return { ok: false, cancelled: true }
     }
     return { ok: false, cancelled: false, error: err.message ?? 'Purchase failed' }

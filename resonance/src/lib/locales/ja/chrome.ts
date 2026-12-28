@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'Pro にアップグレード',
   'set.manageSubscription': 'Google Play でサブスクリプションを管理 →',
   'set.data': 'データ',
+  'set.stats': '匿名の利用統計',
+  'set.statsHint': 'どの機能が使われているかを知るために役立ちます。名前・メール・出生データ・位置情報は含みません。',
   'set.eraseAll': 'この端末のすべてのデータを消す',
   'set.accountDeleted': 'アカウントを削除しました。',
   'set.deletionIssue': '削除で問題が発生しました：{message}',

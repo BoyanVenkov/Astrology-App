@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': 'ترقية',
   'set.manageSubscription': 'أدِر الاشتراك في Google Play ←',
   'set.data': 'البيانات',
+  'set.stats': 'إحصاءات استخدام مجهولة',
+  'set.statsHint': 'تساعدنا على معرفة الميزات المستخدمة. بلا اسم أو بريد إلكتروني أو بيانات ميلاد أو موقع.',
   'set.eraseAll': 'محو كل البيانات على هذا الجهاز',
   'set.accountDeleted': 'تمّ حذف الحساب.',
   'set.deletionIssue': 'مشكلة في الحذف: {message}',

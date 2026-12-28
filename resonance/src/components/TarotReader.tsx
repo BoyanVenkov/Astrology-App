@@ -325,7 +325,7 @@ export function TarotReader({ onBack, onUpgrade, onOpenRunes }: TarotReaderProps
               t={t}
               onFlip={() => {
                 setDailyUp(true)
-                markTarotDrawn()
+                markTarotDrawn(d.card.id)
               }}
             />
           </div>

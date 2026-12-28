@@ -128,7 +128,7 @@ export function RuneReader({ onBack, onUpgrade }: RuneReaderProps) {
             t={t}
             onReveal={() => {
               setDailyUp(true)
-              markRuneDrawn()
+              markRuneDrawn(daily.key)
             }}
           />
         </div>

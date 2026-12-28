@@ -21,12 +21,19 @@ export interface MoodMeta {
 }
 
 export const MOOD_META: Record<Mood, MoodMeta> = {
+  // the check-in grid reads in this order: 4 rows of 3, high energy → wired
   bright: { label: 'Bright', color: '#e9c469', phrase: 'Bright & energised', lift: 0.12 },
+  inspired: { label: 'Inspired', color: '#fdba74', phrase: 'Inspired & creative', lift: 0.11 },
+  loving: { label: 'Loving', color: '#f472b6', phrase: 'Loving & open-hearted', lift: 0.1 },
   calm: { label: 'Calm', color: '#34d399', phrase: 'Calm & settled', lift: 0.07 },
   clear: { label: 'Clear', color: '#38bdf8', phrase: 'Clear & focused', lift: 0.07 },
-  heavy: { label: 'Heavy', color: '#7c3aed', phrase: 'Heavy or low', lift: -0.06 },
-  anxious: { label: 'Anxious', color: '#f87171', phrase: 'Anxious or wired', lift: -0.08 },
+  grateful: { label: 'Grateful', color: '#a3e635', phrase: 'Grateful & full', lift: 0.09 },
   tired: { label: 'Tired', color: '#94a3b8', phrase: 'Tired & depleted', lift: -0.07 },
+  heavy: { label: 'Heavy', color: '#7c3aed', phrase: 'Heavy or low', lift: -0.06 },
+  lonely: { label: 'Lonely', color: '#5b8cff', phrase: 'Lonely or far away', lift: -0.06 },
+  anxious: { label: 'Anxious', color: '#f87171', phrase: 'Anxious or wired', lift: -0.08 },
+  frustrated: { label: 'Frustrated', color: '#ea580c', phrase: 'Frustrated or angry', lift: -0.07 },
+  overwhelmed: { label: 'Overwhelmed', color: '#d946ef', phrase: 'Overwhelmed', lift: -0.08 },
 }
 
 export const MOOD_LIST = Object.keys(MOOD_META) as Mood[]

@@ -194,7 +194,12 @@ function modeFor(input: MantraInput): MantraMode {
   if (urgent) return 'restore'
   // a logged mood has the first say; otherwise the transit's harmony decides
   if (moodNeed === 'amplify' || moodBright) return 'amplify'
-  if (moodNeed === 'settle' || moodNeed === 'ground' || moodNeed === 'restore') {
+  if (
+    moodNeed === 'settle' ||
+    moodNeed === 'ground' ||
+    moodNeed === 'restore' ||
+    moodNeed === 'release'
+  ) {
     return 'ground'
   }
   const harmony = HARD.has(aspect) ? 'hard' : SOFT.has(aspect) ? 'soft' : 'neutral'

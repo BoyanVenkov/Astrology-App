@@ -197,6 +197,25 @@ export default {
           '0%, 100%': { opacity: '0.45', transform: 'scale(0.96)' },
           '50%': { opacity: '0.8', transform: 'scale(1.04)' },
         },
+        /* "+10 Light" — floats in, holds, drifts away */
+        'toast-float': {
+          '0%': { opacity: '0', transform: 'translateY(-10px) scale(0.92)' },
+          '12%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+          '78%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+          '100%': { opacity: '0', transform: 'translateY(-8px) scale(0.98)' },
+        },
+        /* the cosmic gift opening — a ring of light bursting outward */
+        'gift-burst': {
+          '0%': { opacity: '0.9', transform: 'scale(0.35)' },
+          '100%': { opacity: '0', transform: 'scale(2.6)' },
+        },
+        /* the closed gift, inviting a tap */
+        'gift-wobble': {
+          '0%, 100%': { transform: 'rotate(0deg) scale(1)' },
+          '20%': { transform: 'rotate(-5deg) scale(1.03)' },
+          '40%': { transform: 'rotate(4deg) scale(1.03)' },
+          '60%': { transform: 'rotate(-2deg) scale(1)' },
+        },
         /* an unsteady, irregular flicker — a strained/blocked chakra node */
         flicker: {
           '0%, 100%': { opacity: '0.9' },
@@ -222,6 +241,9 @@ export default {
         'card-shuffle': 'card-shuffle 0.6s ease-in-out infinite',
         'bloom-in': 'bloom-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
         flicker: 'flicker 2.6s ease-in-out infinite',
+        'toast-float': 'toast-float 2.4s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'gift-burst': 'gift-burst 1.2s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'gift-wobble': 'gift-wobble 2.6s ease-in-out infinite',
         'ken-burns': 'ken-burns 38s ease-in-out infinite alternate',
         'moon-breathe': 'moon-breathe 9s ease-in-out infinite',
         'scene-in': 'scene-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both',

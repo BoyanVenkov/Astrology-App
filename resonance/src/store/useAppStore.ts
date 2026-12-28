@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type {
+  Collection,
+  Progress,
   AstrologicalTransit,
   AudioMode,
   AudioPreferences,
@@ -32,6 +34,22 @@ import {
   weekKey,
 } from '../lib/streak'
 import { localDayKey } from '../lib/timezone'
+import {
+  EMPTY_COLLECTION,
+  collect,
+  mergeCollections,
+  normalizeCollection,
+} from '../lib/collection'
+import {
+  EMPTY_PROGRESS,
+  backfillProgress,
+  mergeProgress,
+  noteDay,
+  questsMet,
+  recordQuests,
+  ritualDone,
+  rollGift,
+} from '../lib/progress'
 
 const DEFAULT_AUDIO: AudioPreferences = {
   masterVolume: 0.5,
@@ -163,6 +181,10 @@ const createSession = (): ResonanceSession & SkyState => {
     notifAskSeen: false,
     oracleReading: null,
     pronounGender: 'unspecified',
+    collection: EMPTY_COLLECTION,
+    statsOff: false,
+    progress: EMPTY_PROGRESS,
+    auraGlow: null,
   }
 }
 
@@ -217,10 +239,22 @@ interface ResonanceActions {
   setOracleReading: (reading: OracleReadingCache | null) => void
   /** Recompute the daily transit / chakra / crystals (call when the day rolls over). */
   refreshDailyTransit: () => void
-  /** Mark that today's daily tarot card has been turned. */
-  markTarotDrawn: () => void
-  /** Mark that today's daily rune has been cast. */
-  markRuneDrawn: () => void
+  /** Mark that today's daily tarot card has been turned (and add it to the collection). */
+  markTarotDrawn: (cardId?: string) => void
+  /** Mark that today's daily rune has been cast (and add it to the collection). */
+  markRuneDrawn: (runeKey?: string) => void
+  /** Switch anonymous usage stats off (true) or back on. */
+  setStatsOff: (off: boolean) => void
+  /** The day's reading was opened (earns Light once a day). */
+  noteReading: () => void
+  /** Open today's cosmic gift (once, after the ritual). Returns the Light it gave. */
+  claimGift: () => number
+  /** The celebration for this level has been shown. */
+  seeLevel: (index: number) => void
+  /** Record any Beginner's Path quests that are now met. */
+  syncQuests: () => void
+  /** Wear an unlocked aura glow (null = the natural aura). */
+  setAuraGlow: (glow: string | null) => void
   /** Record that the user has seen the celebration for a streak milestone. */
   acknowledgeStreakReward: (tierDays: number) => void
   /** Mark today's mood gate handled (answered or skipped) so it stops asking. */
@@ -291,6 +325,7 @@ export const useAppStore = create<AppStore>()(
           }
           return {
             streakGuard,
+            progress: noteDay(state.progress, session.day, { min: session.minutes }),
             sessionLog: fullLog.slice(-SESSION_LOG_CAP),
             completedSessions,
             lastCompletedAt: session.completed
@@ -305,6 +340,7 @@ export const useAppStore = create<AppStore>()(
 
       logMood: (entry) =>
         set((state) => ({
+          progress: noteDay(state.progress, entry.day, { mood: 1, note: entry.note ? 1 : 0 }),
           moodLog: [
             ...state.moodLog.filter((m) => m.day !== entry.day),
             entry,
@@ -401,15 +437,75 @@ export const useAppStore = create<AppStore>()(
           const slice = readingSlice(state.profile, state.currentLocation)
           return {
             ...slice,
+            collection: collect(
+              state.collection,
+              'crystal',
+              slice.dailyCrystals[0]?.name,
+              localDayKey(),
+            ),
             frequency: state.isPlaying
               ? state.frequency
               : slice.transit.recommendedFrequency,
           }
         }),
 
-      markTarotDrawn: () => set({ tarotDrawnDay: localDayKey() }),
+      markTarotDrawn: (cardId) =>
+        set((s) => {
+          const day = localDayKey()
+          return {
+            tarotDrawnDay: day,
+            collection: collect(s.collection, 'tarot', cardId, day),
+            progress: noteDay(s.progress, day, { card: 1 }),
+          }
+        }),
 
-      markRuneDrawn: () => set({ runeDrawnDay: localDayKey() }),
+      markRuneDrawn: (runeKey) =>
+        set((s) => {
+          const day = localDayKey()
+          return {
+            runeDrawnDay: day,
+            collection: collect(s.collection, 'rune', runeKey, day),
+            progress: noteDay(s.progress, day, { rune: 1 }),
+          }
+        }),
+
+      setStatsOff: (off) => set({ statsOff: off }),
+
+      noteReading: () =>
+        set((s) => {
+          const progress = noteDay(s.progress, localDayKey(), { reading: 1 })
+          return progress === s.progress ? s : { progress }
+        }),
+
+      claimGift: () => {
+        const s = useAppStore.getState()
+        const day = localDayKey()
+        if (s.progress.gifts[day] || !ritualDone(s.progress.days[day])) return 0
+        const light = rollGift(day, s.id)
+        set({ progress: { ...s.progress, gifts: { ...s.progress.gifts, [day]: light } } })
+        return light
+      },
+
+      setAuraGlow: (glow) => set({ auraGlow: glow }),
+
+      seeLevel: (index) =>
+        set((s) => ({ progress: { ...s.progress, levelSeen: Math.max(s.progress.levelSeen, index) } })),
+
+      syncQuests: () =>
+        set((s) => {
+          const progress = recordQuests(
+            s.progress,
+            questsMet({
+              profile: s.profile,
+              sessionLog: s.sessionLog,
+              moodLog: s.moodLog,
+              notificationsOn: s.notifications.enabled,
+              progress: s.progress,
+            }),
+            localDayKey(),
+          )
+          return progress === s.progress ? s : { progress }
+        }),
 
       acknowledgeStreakReward: (tierDays) =>
         set((s) => ({
@@ -497,6 +593,10 @@ export const useAppStore = create<AppStore>()(
         notifAskSeen: state.notifAskSeen,
         oracleReading: state.oracleReading,
         pronounGender: state.pronounGender,
+        collection: state.collection,
+        statsOff: state.statsOff,
+        progress: state.progress,
+        auraGlow: state.auraGlow,
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<ResonanceSession>
@@ -522,6 +622,22 @@ export const useAppStore = create<AppStore>()(
           notifications: { ...current.notifications, ...saved.notifications },
           streakGuard: { ...current.streakGuard, ...saved.streakGuard },
           people: saved.people ?? current.people,
+          // people from before levels existed get credit for their history
+          progress: saved.progress
+            ? mergeProgress({ ...EMPTY_PROGRESS }, saved.progress)
+            : backfillProgress({
+                sessionLog: saved.sessionLog ?? [],
+                moodLog: saved.moodLog ?? [],
+                tarotDrawnDay: saved.tarotDrawnDay ?? null,
+                runeDrawnDay: saved.runeDrawnDay ?? null,
+              }),
+          // today's crystal goes into the cabinet as soon as the app opens
+          collection: collect(
+            normalizeCollection(saved.collection),
+            'crystal',
+            slice.dailyCrystals[0]?.name,
+            localDayKey(),
+          ),
           // Backfill for state persisted before this field existed, from
           // whatever streak is still visible in the (possibly already
           // truncated) saved log — never lower than what was saved.
@@ -573,6 +689,8 @@ export interface SyncSnapshot {
   locale: Locale
   pronounGender: ResonanceSession['pronounGender']
   streakGuard?: StreakGuard
+  collection?: Collection
+  progress?: Progress
 }
 
 export function snapshotForSync(): SyncSnapshot {
@@ -598,6 +716,8 @@ export function snapshotForSync(): SyncSnapshot {
     locale: s.locale,
     pronounGender: s.pronounGender,
     streakGuard: s.streakGuard,
+    collection: s.collection,
+    progress: s.progress,
   }
 }
 
@@ -661,6 +781,8 @@ export function applySync(remote: Partial<SyncSnapshot>, remoteNewer: boolean): 
         remote.longestStreakEver ?? 0,
       ),
       onboardingComplete: s.onboardingComplete || !!remote.onboardingComplete,
+      collection: mergeCollections(s.collection, remote.collection),
+      progress: mergeProgress(s.progress, remote.progress),
       // shields/relights from either device keep counting; the spent-week /
       // spent-month markers take the later of the two
       streakGuard: {

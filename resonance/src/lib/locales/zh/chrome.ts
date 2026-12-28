@@ -323,6 +323,8 @@ export const chrome: Record<ChromeKey, string> = {
   'set.upgrade': '升级到 Pro',
   'set.manageSubscription': '在 Google Play 管理订阅 →',
   'set.data': '数据',
+  'set.stats': '匿名使用统计',
+  'set.statsHint': '帮助我们了解哪些功能被使用。不含姓名、邮箱、出生信息或位置。',
   'set.eraseAll': '清除本设备上的所有数据',
   'set.accountDeleted': '账户已删除。',
   'set.deletionIssue': '删除时出现问题：{message}',
