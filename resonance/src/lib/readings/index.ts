@@ -13,8 +13,8 @@ export type { ReadingEntry, ReadingLibrary } from './types'
  * null, and the caller falls back to the composed reading it had before.
  */
 const LOADERS: Partial<Record<Locale, () => Promise<ReadingLibrary>>> = {
-  en: () => import('./en').then((m) => m.library),
-  bg: () => import('./bg').then((m) => m.library),
+  en: () => import('./en/index').then((m) => m.library),
+  bg: () => import('./bg/index').then((m) => m.library),
 }
 
 const cache = new Map<Locale, ReadingLibrary>()
