@@ -258,12 +258,26 @@ export function GemArt({
   name,
   color,
   className = '',
+  silhouette = false,
 }: {
   name: string
   color: string
   className?: string
+  /** A dark outline of the stone only — an empty slot in the Crystal Cabinet. */
+  silhouette?: boolean
 }) {
   const src = gemForm(name)
+  if (silhouette)
+    return (
+      <span aria-hidden className={`relative inline-block ${className}`}>
+        <img
+          src={src}
+          alt=""
+          className="h-full w-full object-contain opacity-[0.16]"
+          style={{ filter: 'brightness(0) invert(1)' }}
+        />
+      </span>
+    )
   const mask = {
     WebkitMaskImage: `url(${src})`,
     maskImage: `url(${src})`,

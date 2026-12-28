@@ -111,6 +111,7 @@ export function totalLight(p: Progress): number {
   for (const [day, d] of Object.entries(p.days)) total += dayLight(d, st.get(day) ?? 0)
   for (const q of QUESTS) if (p.quests[q.id]) total += q.light
   for (const g of Object.values(p.gifts)) total += g
+  for (const w of Object.values(p.weekly ?? {})) total += w
   return total
 }
 
@@ -303,11 +304,18 @@ export function mergeProgress(a: Progress, b: Partial<Progress> | undefined): Pr
     if (!quests[id] || day < quests[id]) quests[id] = day
   const gifts = { ...a.gifts }
   for (const [day, g] of Object.entries(b.gifts ?? {})) gifts[day] = Math.max(gifts[day] ?? 0, g)
+  const weekly = { ...(a.weekly ?? {}) }
+  for (const [wk, l] of Object.entries(b.weekly ?? {})) weekly[wk] = Math.max(weekly[wk] ?? 0, l)
+  const badges = { ...(a.badges ?? {}) }
+  for (const [id, day] of Object.entries(b.badges ?? {}))
+    if (!badges[id] || day < badges[id]) badges[id] = day
   return {
     days,
     quests,
     gifts,
     levelSeen: Math.max(a.levelSeen, b.levelSeen ?? 0),
     backfilled: true,
+    weekly,
+    badges,
   }
 }

@@ -131,3 +131,48 @@ export const ALL_CRYSTALS: Crystal[] = (() => {
   }
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
 })()
+
+/** Which shelf each findable stone sits on — its usual chakra in crystal
+ *  practice (the transit rows reuse stones across chakras, so the first row a
+ *  stone appears in is not a reliable home). */
+const SHELF: Record<string, ChakraKey> = {
+  'Red Jasper': 'root',
+  'Black Tourmaline': 'root',
+  'Smoky Quartz': 'root',
+  Hematite: 'root',
+  Obsidian: 'root',
+  Garnet: 'root',
+  Carnelian: 'sacral',
+  'Orange Calcite': 'sacral',
+  Sunstone: 'sacral',
+  Moonstone: 'sacral',
+  Citrine: 'solar-plexus',
+  "Tiger's Eye": 'solar-plexus',
+  'Yellow Jasper': 'solar-plexus',
+  'Rose Quartz': 'heart',
+  'Green Aventurine': 'heart',
+  Bloodstone: 'heart',
+  'Blue Lace Agate': 'throat',
+  Aquamarine: 'throat',
+  Turquoise: 'throat',
+  'Lapis Lazuli': 'third-eye',
+  Sodalite: 'third-eye',
+  Labradorite: 'third-eye',
+  Fluorite: 'third-eye',
+  Amethyst: 'crown',
+  'Clear Quartz': 'crown',
+  Selenite: 'crown',
+  Howlite: 'crown',
+  Charoite: 'crown',
+  Lepidolite: 'crown',
+}
+
+/** The stones the daily prescription can hand you — the Crystal Cabinet's
+ *  shelves, Root → Crown, then by name. */
+export const CABINET_CRYSTALS: Crystal[] = (() => {
+  const order: ChakraKey[] = ['root', 'sacral', 'solar-plexus', 'heart', 'throat', 'third-eye', 'crown']
+  const findable = new Set(ESOTERIC_ENTRIES.flatMap((e) => e.crystals.map((c) => c.name)))
+  return ALL_CRYSTALS.filter((c) => findable.has(c.name))
+    .map((c) => ({ ...c, chakra: SHELF[c.name] ?? c.chakra }))
+    .sort((a, b) => order.indexOf(a.chakra) - order.indexOf(b.chakra) || a.name.localeCompare(b.name))
+})()

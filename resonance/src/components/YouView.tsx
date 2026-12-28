@@ -17,9 +17,19 @@ import { zodiacGlyph } from '../lib/resonanceData'
 import { GlyphBadge, ListRow } from './ui'
 import { MoonShieldRow } from './StreakGuard'
 import { CheckIcon, FlameIcon, JournalIcon, LockIcon, PulseIcon, SparkIcon } from './icons'
+import { GemArt } from './ui'
+import { Medallion } from './Collections'
+import { useBadges } from '../lib/useBadges'
+import { BADGES } from '../lib/badges'
+import { CABINET_CRYSTALS } from '../data/esoteric'
+import { RUNE_KEYS } from '../lib/runes'
+import { TAROT_DECK } from '../lib/tarot'
+import { WEEK_BONUS, weekDays, weekStart, weekState, type ChallengeId } from '../lib/weekly'
+import artDeck from '../assets/art/icon-tarot-deck.webp'
+import artRune from '../assets/art/icon-rune-stone.webp'
 
 interface YouViewProps {
-  onOpen: (view: 'journal' | 'mood' | 'settings') => void
+  onOpen: (view: 'journal' | 'mood' | 'settings' | 'deck' | 'runebag' | 'cabinet' | 'badges' | 'runes') => void
   onUpgrade: () => void
   onAuth: () => void
   /** Jump to the Readings tab (for the "draw your first card" quest). */
@@ -190,6 +200,170 @@ function BeginnersPath({ actions }: { actions: Partial<Record<string, () => void
   )
 }
 
+/** This week's three challenges, with progress and the Light each pays. */
+function WeekPanel({ actions }: { actions: Partial<Record<ChallengeId, () => void>> }) {
+  const t = useT()
+  const progress = useAppStore((s) => s.progress)
+  const today = localDayKey()
+  const monday = weekStart(today)
+  const week = weekState(progress, monday)
+  const left = 7 - weekDays(monday).indexOf(today)
+  return (
+    <section className="glass-panel animate-rise-in p-4">
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <h3 className="font-serif text-[1.25rem] text-gilded">{t('wk.title')}</h3>
+        <span className="data text-[0.8rem] text-haze-300">
+          {week.challenges.filter((c) => c.done).length}/3
+        </span>
+      </div>
+      <p className="mt-0.5 px-1 text-[0.8rem] text-haze-400">
+        {left <= 1 ? t('wk.subLast') : t('wk.sub', { n: left })}
+      </p>
+      <ul className="mt-3 flex flex-col gap-1">
+        {week.challenges.map((c) => {
+          const go = actions[c.id]
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                disabled={c.done || !go}
+                onClick={go}
+                className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start transition enabled:active:bg-white/5"
+              >
+                <span
+                  aria-hidden
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full"
+                  style={
+                    c.done
+                      ? { background: 'linear-gradient(180deg, var(--rz-gold-hi), var(--rz-gold))' }
+                      : { boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.22)' }
+                  }
+                >
+                  {c.done && <CheckIcon className="h-3.5 w-3.5 text-[#1a1206]" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-[0.92rem] ${c.done ? 'text-haze-400 line-through decoration-white/20' : 'text-[color:var(--rz-ivory)]'}`}>
+                    {t(`wk.${c.id}` as MessageKey, { n: c.target })}
+                  </span>
+                  {!c.done && (
+                    <span className="mt-1.5 flex items-center gap-2">
+                      <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                        <span
+                          className="block h-full rounded-full"
+                          style={{
+                            width: `${Math.round((c.value / c.target) * 100)}%`,
+                            background: 'linear-gradient(90deg, var(--rz-gold), var(--rz-gold-hi))',
+                          }}
+                        />
+                      </span>
+                      <span className="data text-[0.72rem] text-haze-400">
+                        {c.value}/{c.target}
+                      </span>
+                    </span>
+                  )}
+                </span>
+                <span className={`data shrink-0 text-[0.8rem] font-semibold ${c.done ? 'text-haze-500' : 'text-[color:var(--rz-gold)]'}`}>
+                  +{c.light} ✦
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p
+        className={`mt-2 rounded-xl px-3 py-2 text-center text-[0.82rem] ${
+          week.allDone
+            ? 'bg-[rgba(232,194,116,0.1)] font-semibold text-[color:var(--rz-gold)]'
+            : 'bg-white/[0.03] text-haze-300'
+        }`}
+      >
+        {week.allDone ? t('wk.allDone', { n: week.earned }) : t('wk.bonus', { n: WEEK_BONUS })}
+      </p>
+    </section>
+  )
+}
+
+/** The four collections as tiles, each with how full it is. */
+function CollectionTiles({ onOpen }: { onOpen: (v: 'deck' | 'runebag' | 'cabinet' | 'badges') => void }) {
+  const t = useT()
+  const col = useAppStore((s) => s.collection)
+  const { have } = useBadges()
+  const cards = TAROT_DECK.filter((c) => col.tarot[c.id]).length
+  const runes = RUNE_KEYS.filter((k) => col.rune[k]).length
+  const stones = CABINET_CRYSTALS.filter((c) => col.crystal[c.name])
+  const badges = BADGES.filter((b) => have[b.id])
+  const latestStone = [...stones].sort((a, b) => (col.crystal[b.name].last > col.crystal[a.name].last ? 1 : -1))[0]
+  const latestBadge = [...badges].sort((a, b) => (have[b.id] > have[a.id] ? 1 : -1))[0] ?? BADGES[0]
+  const tiles = [
+    {
+      key: 'deck' as const,
+      label: t('col.deck'),
+      n: cards,
+      total: TAROT_DECK.length,
+      art: <img src={artDeck} alt="" aria-hidden className="h-12 w-12 object-contain" />,
+    },
+    {
+      key: 'runebag' as const,
+      label: t('col.runeBag'),
+      n: runes,
+      total: RUNE_KEYS.length,
+      art: <img src={artRune} alt="" aria-hidden className="h-12 w-12 object-contain" />,
+    },
+    {
+      key: 'cabinet' as const,
+      label: t('col.cabinet'),
+      n: stones.length,
+      total: CABINET_CRYSTALS.length,
+      art: (
+        <GemArt
+          name={(latestStone ?? CABINET_CRYSTALS[0]).name}
+          color={(latestStone ?? CABINET_CRYSTALS[0]).color}
+          silhouette={!latestStone}
+          className="h-12 w-12"
+        />
+      ),
+    },
+    {
+      key: 'badges' as const,
+      label: t('col.badges'),
+      n: badges.length,
+      total: BADGES.length,
+      art: <Medallion badge={latestBadge} earned={badges.length > 0} size={46} />,
+    },
+  ]
+  return (
+    <Group title={t('col.title')}>
+      <div className="grid grid-cols-2 gap-2.5">
+        {tiles.map((tile) => (
+          <button
+            key={tile.key}
+            type="button"
+            onClick={() => onOpen(tile.key)}
+            className="glass-panel card-press flex flex-col items-start gap-2 p-3.5 text-start"
+          >
+            <span className="grid h-12 w-12 place-items-center">{tile.art}</span>
+            <span className="font-serif text-[1.05rem] leading-tight text-[color:var(--rz-ivory)]">{tile.label}</span>
+            <span className="flex w-full items-center gap-2">
+              <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                <span
+                  className="block h-full rounded-full"
+                  style={{
+                    width: `${Math.round((tile.n / tile.total) * 100)}%`,
+                    background: 'linear-gradient(90deg, var(--rz-gold), var(--rz-gold-hi))',
+                  }}
+                />
+              </span>
+              <span className="data text-[0.75rem] text-haze-300">
+                {tile.n}/{tile.total}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </Group>
+  )
+}
+
 export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouViewProps) {
   const t: TFn = useT()
   const tag = useLocaleTag()
@@ -289,6 +463,20 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
       <MoonShieldRow className="-mt-2" />
 
       <BeginnersPath actions={questActions} />
+
+      <WeekPanel
+        actions={{
+          checkin5: () => onOpen('mood'),
+          note2: () => onOpen('mood'),
+          cards5: onCards,
+          rune3: () => onOpen('runes'),
+          practice3: onPractice,
+          minutes30: onPractice,
+          ritual3: onPractice,
+        }}
+      />
+
+      <CollectionTiles onOpen={onOpen} />
 
       {/* ---- your chart ---- */}
       <Group title={t('you.yourChart')}>

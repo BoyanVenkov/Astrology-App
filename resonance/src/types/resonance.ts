@@ -430,6 +430,8 @@ export interface CollectedItem {
   last: string
   /** How many days it has been found on. */
   count: number
+  /** Day it was first found gilded (tarot only, Pro), if ever. */
+  gilded?: string
 }
 
 /**
@@ -474,6 +476,10 @@ export interface Progress {
   levelSeen: number
   /** History from before levels existed has been counted. */
   backfilled: boolean
+  /** Week (its Monday, `YYYY-MM-DD`) → Light its challenges paid so far. */
+  weekly?: Record<string, number>
+  /** Badge id → the day it was earned. Earned badges never re-lock. */
+  badges?: Record<string, string>
 }
 
 export interface ResonanceSession {

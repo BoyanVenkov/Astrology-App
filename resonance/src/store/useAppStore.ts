@@ -34,9 +34,13 @@ import {
   weekKey,
 } from '../lib/streak'
 import { localDayKey } from '../lib/timezone'
+import { recordWeekly } from '../lib/weekly'
+import { badgeProgress, recordBadges } from '../lib/badges'
 import {
   EMPTY_COLLECTION,
   collect,
+  collectMany,
+  isGildedDraw,
   mergeCollections,
   normalizeCollection,
 } from '../lib/collection'
@@ -253,6 +257,8 @@ interface ResonanceActions {
   seeLevel: (index: number) => void
   /** Record any Beginner's Path quests that are now met. */
   syncQuests: () => void
+  /** Pay out finished weekly challenges and record newly earned badges. */
+  syncCollect: () => void
   /** Wear an unlocked aura glow (null = the natural aura). */
   setAuraGlow: (glow: string | null) => void
   /** Record that the user has seen the celebration for a streak milestone. */
@@ -437,10 +443,10 @@ export const useAppStore = create<AppStore>()(
           const slice = readingSlice(state.profile, state.currentLocation)
           return {
             ...slice,
-            collection: collect(
+            collection: collectMany(
               state.collection,
               'crystal',
-              slice.dailyCrystals[0]?.name,
+              slice.dailyCrystals.map((c) => c.name),
               localDayKey(),
             ),
             frequency: state.isPlaying
@@ -452,9 +458,11 @@ export const useAppStore = create<AppStore>()(
       markTarotDrawn: (cardId) =>
         set((s) => {
           const day = localDayKey()
+          // gilded finds are kept for Pro; a free user sees the gilded card and the offer
+          const gilded = s.tier === 'pro' && !!cardId && isGildedDraw(day, cardId)
           return {
             tarotDrawnDay: day,
-            collection: collect(s.collection, 'tarot', cardId, day),
+            collection: collect(s.collection, 'tarot', cardId, day, gilded),
             progress: noteDay(s.progress, day, { card: 1 }),
           }
         }),
@@ -501,6 +509,25 @@ export const useAppStore = create<AppStore>()(
               moodLog: s.moodLog,
               notificationsOn: s.notifications.enabled,
               progress: s.progress,
+            }),
+            localDayKey(),
+          )
+          return progress === s.progress ? s : { progress }
+        }),
+
+      syncCollect: () =>
+        set((s) => {
+          const weekly = recordWeekly(s.progress)
+          const progress = recordBadges(
+            weekly,
+            badgeProgress({
+              progress: weekly,
+              sessionLog: s.sessionLog,
+              moodLog: s.moodLog,
+              completedSessions: s.completedSessions,
+              longestStreakEver: s.longestStreakEver,
+              collection: s.collection,
+              profile: s.profile,
             }),
             localDayKey(),
           )
@@ -632,10 +659,10 @@ export const useAppStore = create<AppStore>()(
                 runeDrawnDay: saved.runeDrawnDay ?? null,
               }),
           // today's crystal goes into the cabinet as soon as the app opens
-          collection: collect(
+          collection: collectMany(
             normalizeCollection(saved.collection),
             'crystal',
-            slice.dailyCrystals[0]?.name,
+            slice.dailyCrystals.map((c) => c.name),
             localDayKey(),
           ),
           // Backfill for state persisted before this field existed, from

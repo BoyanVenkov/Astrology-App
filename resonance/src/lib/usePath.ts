@@ -58,7 +58,13 @@ export function useQuestSync(): void {
   const moods = useAppStore((s) => s.moodLog.length)
   const notif = useAppStore((s) => s.notifications.enabled)
   const progress = useAppStore((s) => s.progress)
+  const syncCollect = useAppStore((s) => s.syncCollect)
+  const collection = useAppStore((s) => s.collection)
   useEffect(() => {
     syncQuests()
   }, [syncQuests, profile, sessions, moods, notif, progress.days])
+  // weekly challenges + badges: after the quests, and whenever a find lands
+  useEffect(() => {
+    syncCollect()
+  }, [syncCollect, profile, sessions, moods, progress.days, progress.quests, collection])
 }

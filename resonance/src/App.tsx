@@ -30,6 +30,7 @@ import { RuneReader } from './components/RuneReader'
 import { Transits } from './components/Transits'
 import { Welcome, Splash } from './components/Welcome'
 import { YouView } from './components/YouView'
+import { BadgeCabinet, CrystalCabinet, DeckScreen, RuneBagScreen } from './components/Collections'
 import { useAuth, useAuthDeepLink } from './lib/auth'
 import { applyHtmlLang, useT } from './lib/i18n'
 import { useLiveLocation, useLiveSky } from './lib/liveSky'
@@ -94,6 +95,10 @@ const SUB_PARENT: Record<Exclude<Sub, null>, TabKey | null> = {
   journal: 'you',
   mood: 'you',
   settings: 'you',
+  deck: 'you',
+  runebag: 'you',
+  cabinet: 'you',
+  badges: 'you',
 }
 
 type Sub =
@@ -112,6 +117,10 @@ type Sub =
   | 'mood'
   | 'runes'
   | 'settings'
+  | 'deck'
+  | 'runebag'
+  | 'cabinet'
+  | 'badges'
 
 function App() {
   const [tab, setTab] = useState<TabKey>('today')
@@ -351,6 +360,14 @@ function App() {
         {sub === 'runes' && (
           <RuneReader onBack={back} onUpgrade={openPaywall} />
         )}
+        {sub === 'deck' && (
+          <DeckScreen onBack={back} onUpgrade={openPaywall} onDraw={() => goTab('tarot')} />
+        )}
+        {sub === 'runebag' && (
+          <RuneBagScreen onBack={back} onUpgrade={openPaywall} onCast={() => push('runes')} />
+        )}
+        {sub === 'cabinet' && <CrystalCabinet onBack={back} />}
+        {sub === 'badges' && <BadgeCabinet onBack={back} onUpgrade={openPaywall} />}
         {sub === 'settings' && (
           <Settings
             onBack={back}
