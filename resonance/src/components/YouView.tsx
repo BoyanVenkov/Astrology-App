@@ -579,7 +579,9 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
   const hasMoodToday = moodLog.some((m) => m.day === localDayKey())
   const sun = natal.find((p) => p.body === 'Sun')
   const moon = natal.find((p) => p.body === 'Moon')
-  const color = chakraColor(level.chakra)
+  // the worn aura glow (if any) colours the hero, its Light bar and ring
+  const wornGlow = useAppStore((s) => s.auraGlow)
+  const color = glowColor(wornGlow, level.index) ?? chakraColor(level.chakra)
 
   const turnOnNotifications = async () => {
     const granted = await enableNotifications(t)

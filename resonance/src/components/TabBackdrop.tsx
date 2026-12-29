@@ -54,7 +54,7 @@ function TodayScene() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
       className="h-full w-full"
-      style={{ color: 'var(--rz-hue)' }}
+      style={{ color: 'var(--rz-aura, var(--rz-hue))' }}
     >
       <defs>
         <radialGradient id="rz-today" cx="50%" cy="3%" r="62%">
@@ -102,7 +102,7 @@ function SkyScene() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
       className="h-full w-full"
-      style={{ color: 'var(--rz-hue)' }}
+      style={{ color: 'var(--rz-aura, var(--rz-hue))' }}
     >
       <defs>
         <radialGradient id="rz-sky" cx="82%" cy="9%" r="58%">
@@ -168,7 +168,7 @@ function TarotBackdropScene() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
       className="h-full w-full"
-      style={{ color: 'var(--rz-hue)' }}
+      style={{ color: 'var(--rz-aura, var(--rz-hue))' }}
     >
       <defs>
         <radialGradient id="rz-tarot" cx="50%" cy="8%" r="60%">
@@ -201,7 +201,7 @@ function YouScene() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
       className="h-full w-full"
-      style={{ color: 'var(--rz-hue)' }}
+      style={{ color: 'var(--rz-aura, var(--rz-hue))' }}
     >
       <defs>
         <radialGradient id="rz-you" cx="50%" cy="25%" r="55%">

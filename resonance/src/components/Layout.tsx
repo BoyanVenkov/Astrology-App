@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { TabKey } from '../types/resonance'
 import { useDayHue } from '../lib/dayhue'
+import { useAuraTheme } from '../lib/auraTheme'
 import { useT, type TFn } from '../lib/i18n'
 import { useOverlayOpen } from '../lib/overlayLock'
 import type { MessageKey } from '../lib/locales/en'
@@ -166,17 +167,17 @@ function PracticeOrb({
       className={`card-press relative grid place-items-center rounded-full border ${className}`}
       style={{
         background:
-          'radial-gradient(circle at 50% 30%, var(--rz-gold-hi), var(--rz-gold) 45%, var(--rz-gold-lo) 100%)',
+          'radial-gradient(circle at 50% 30%, var(--rz-aura-hi, var(--rz-gold-hi)), var(--rz-aura, var(--rz-gold)) 45%, var(--rz-aura-lo, var(--rz-gold-lo)) 100%)',
         borderColor: 'rgba(251,236,196,0.6)',
         boxShadow:
-          '0 0 30px -4px var(--rz-gold-glow), 0 8px 20px -6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5)',
+          '0 0 30px -4px var(--rz-aura-glow, var(--rz-gold-glow)), 0 8px 20px -6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5)',
       }}
     >
       {/* a soft ambient ring pulsing outward — the orb breathing */}
       <span
         aria-hidden
         className="animate-freq-ring pointer-events-none absolute inset-0 rounded-full"
-        style={{ boxShadow: `0 0 0 1.5px var(--rz-gold)` }}
+        style={{ boxShadow: `0 0 0 1.5px var(--rz-aura, var(--rz-gold))` }}
       />
       <span
         aria-hidden
@@ -186,7 +187,7 @@ function PracticeOrb({
         <span
           aria-hidden
           className="absolute -inset-1.5 rounded-full"
-          style={{ boxShadow: '0 0 0 2px var(--rz-gold-hi), 0 0 22px 2px var(--rz-gold-glow)' }}
+          style={{ boxShadow: '0 0 0 2px var(--rz-aura-hi, var(--rz-gold-hi)), 0 0 22px 2px var(--rz-aura-glow, var(--rz-gold-glow))' }}
         />
       )}
       <SparkIcon className="h-[45%] w-[45%] animate-pulse-glow text-[#1a1206]" />
@@ -214,7 +215,7 @@ function BottomTab({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className="card-press relative flex min-h-[3.4rem] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl px-1 py-1.5 text-[11.5px] font-semibold tracking-[0.01em] transition-colors"
-      style={{ color: active ? 'var(--rz-gold)' : 'rgba(193,203,228,0.94)' }}
+      style={{ color: active ? 'var(--rz-aura-text, var(--rz-gold))' : 'rgba(193,203,228,0.94)' }}
     >
       <span
         aria-hidden
@@ -222,8 +223,8 @@ function BottomTab({
         style={{
           opacity: active ? 1 : 0,
           background:
-            'linear-gradient(180deg, rgba(232,194,116,0.2), rgba(185,134,47,0.08))',
-          boxShadow: 'inset 0 0 0 1px rgba(232,194,116,0.34)',
+            'linear-gradient(180deg, var(--rz-aura-tab, rgba(232,194,116,0.2)), var(--rz-aura-tab2, rgba(185,134,47,0.08)))',
+          boxShadow: 'inset 0 0 0 1px var(--rz-aura-line, rgba(232,194,116,0.34))',
         }}
       />
       {/* the active indicator — a thin glowing line riding the top edge */}
@@ -232,8 +233,8 @@ function BottomTab({
         className="absolute inset-x-3 top-0 h-[2px] rounded-full transition-opacity"
         style={{
           opacity: active ? 1 : 0,
-          background: 'var(--rz-gold)',
-          boxShadow: '0 0 8px 1px var(--rz-gold-glow)',
+          background: 'var(--rz-aura, var(--rz-gold))',
+          boxShadow: '0 0 8px 1px var(--rz-aura-glow, var(--rz-gold-glow))',
         }}
       />
       <span className="relative flex flex-col items-center gap-[3px]">
@@ -433,6 +434,7 @@ export function Layout({
   children,
 }: LayoutProps) {
   useDayHue()
+  useAuraTheme()
   const t = useT()
   const navHidden = useOverlayOpen()
   const [collapsed, setCollapsed] = useState(readCollapsed)

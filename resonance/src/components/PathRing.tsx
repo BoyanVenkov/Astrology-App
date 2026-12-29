@@ -58,14 +58,14 @@ export function PathRing({ size, progress, chakra, stroke, className = '', glow,
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={color}
+          stroke={glowHue ?? color}
           strokeWidth={w}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - p)}
           style={{
             transition: 'stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1)',
-            filter: `drop-shadow(0 0 ${Math.round(w * 1.4)}px ${color})`,
+            filter: `drop-shadow(0 0 ${Math.round(w * 1.4)}px ${glowHue ?? color})`,
           }}
         />
       </svg>

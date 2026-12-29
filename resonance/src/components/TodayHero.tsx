@@ -77,7 +77,8 @@ export function TodayHero({
   return (
     <section
       ref={ref}
-      className={`${onScreen ? '' : 'rz-hold'} animate-bloom-in relative isolate -mx-2 overflow-hidden rounded-[1.75rem] border border-white/[0.09] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] md:mx-0 md:rounded-[2rem]`}
+      className={`${onScreen ? '' : 'rz-hold'} animate-bloom-in relative isolate -mx-2 overflow-hidden rounded-[1.75rem] border shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] md:mx-0 md:rounded-[2rem]`}
+      style={{ borderColor: 'var(--rz-aura-line, rgba(255,255,255,0.09))' }}
     >
       {/* ---- the plate ---- */}
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#05060f]">
@@ -92,13 +93,22 @@ export function TodayHero({
           className="animate-ken-burns absolute inset-0 hidden h-full w-full object-cover object-[50%_45%] md:block"
         />
 
+        {/* the worn aura glow, washed softly over the plate (absent when none is worn) */}
+        <span
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 120% 75% at 50% 42%, var(--rz-aura-wash, transparent), transparent 72%)',
+          }}
+        />
+
         {/* moonlight — a warm, still bloom sitting on the Moon (plain alpha: a blend mode
             here would be re-composited every frame of the camera push under it) */}
         <span
           className="absolute left-1/2 top-[47%] h-[46%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full md:top-[51%] md:h-[62%] md:w-[34%]"
           style={{
             background:
-              'radial-gradient(closest-side, rgba(255,220,160,0.2), rgba(232,194,116,0.07) 55%, transparent 80%)',
+              'radial-gradient(closest-side, var(--rz-aura-bloom, rgba(255,220,160,0.2)), var(--rz-aura-bloom2, rgba(232,194,116,0.07)) 55%, transparent 80%)',
           }}
         />
 
@@ -113,12 +123,12 @@ export function TodayHero({
                 ry="30"
                 transform="rotate(-18 100 100)"
                 fill="none"
-                stroke="#e8c274"
+                style={{ stroke: 'var(--rz-aura, #e8c274)' }}
                 strokeOpacity="0.42"
                 strokeWidth="0.35"
               />
-              <circle cx="174" cy="76" r="1.6" fill="#fbecc4" />
-              <circle cx="174" cy="76" r="4" fill="#e8c274" opacity="0.25" />
+              <circle cx="174" cy="76" r="1.6" style={{ fill: 'var(--rz-aura-hi, #fbecc4)' }} />
+              <circle cx="174" cy="76" r="4" style={{ fill: 'var(--rz-aura, #e8c274)' }} opacity="0.25" />
             </svg>
           </div>
           <div className="animate-orbit-slow-rev absolute inset-0">
@@ -195,7 +205,7 @@ export function TodayHero({
         <p
           className="mt-3 max-w-[34rem] font-serif text-[1.15rem] leading-snug text-[#f1e3bf] md:text-[1.4rem] lg:text-[1.55rem]"
           // the day's chakra hue, as a soft halo behind the focus line
-          style={{ textShadow: '0 2px 18px rgba(0,0,0,0.9), 0 0 26px var(--rz-glow)' }}
+          style={{ textShadow: '0 2px 18px rgba(0,0,0,0.9), 0 0 26px var(--rz-aura-glow, var(--rz-glow))' }}
         >
           {headline}
         </p>
