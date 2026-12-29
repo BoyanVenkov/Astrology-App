@@ -9,7 +9,7 @@ import type {
 } from '../types/resonance'
 import { useAppStore } from '../store/useAppStore'
 import { computeAura, type AuraState } from './aura'
-import { BREATH_PATTERNS } from './breathwork'
+import { BREATH_PATTERNS, dropRepeatedRatio } from './breathwork'
 import { breathName, transitTitle, useT, type TFn } from './i18n'
 import { crystalName } from './crystals'
 import { buildDailyMantra } from './mantra'
@@ -140,6 +140,8 @@ export function buildPrescription(
       ? t('rx.directive.default.mood', common)
       : t('rx.directive.default.plain', common)
   }
+
+  directive = dropRepeatedRatio(directive, breathLabel, pattern.ratio)
 
   return {
     chakra: input.chakra,

@@ -196,15 +196,51 @@ export function MoonStampSheet({ cycle, onClose }: { cycle: MoonCycle; onClose: 
   )
 }
 
-/** The Today card: shows only when there is something to do this cycle. */
-export function MoonStampCard() {
+/**
+ * The Today card. While a cycle is open it invites you to set or seal; once
+ * the cycle is sealed or was missed it counts down to the next new Moon, so
+ * the ritual never just disappears.
+ */
+export function MoonStampCard({ onAlbum }: { onAlbum?: () => void }) {
   const t = useT()
   const day = useShortDay()
   const cycle = useMemo(() => moonCycle(), [])
   const stamp = useAppStore((s) => s.extras.moonStamps[cycle.key])
   const [open, setOpen] = useState(false)
   const step = stampStep(cycle, stamp)
-  if (step === 'sealed' || step === 'missed') return null
+  if (step === 'sealed' || step === 'missed') {
+    return (
+      <button
+        type="button"
+        onClick={onAlbum}
+        className="glass-panel card-press flex items-center gap-4 p-4 text-start"
+      >
+        <span className="relative grid h-[3.25rem] w-[3.25rem] shrink-0 place-items-center">
+          <img
+            src={artMoon}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-contain opacity-70"
+            style={{ filter: 'brightness(0.32) saturate(0.5)' }}
+          />
+          <span className="relative font-serif text-[1.3rem] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+            {zodiacGlyph(cycle.nextSign)}
+          </span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.8rem] font-semibold text-[color:var(--rz-lilac)]">
+            {t('ms.cardNextEyebrow', { date: day(cycle.nextNew) })}
+          </span>
+          <span className="mt-0.5 block font-serif text-[1.05rem] leading-snug text-[color:var(--rz-ivory)]">
+            {t('ms.cardNext', { sign: signLabel(cycle.nextSign, t) })}
+          </span>
+          <span className="mt-1 block text-[0.8rem] text-haze-400">
+            {step === 'sealed' ? t('ms.cardSealedNote') : t('ms.cardNextSub')}
+          </span>
+        </span>
+      </button>
+    )
+  }
 
   const waiting = step === 'waiting'
   return (
@@ -271,6 +307,15 @@ export function MoonStampsScreen({ onBack }: { onBack: () => void }) {
         <button type="button" onClick={() => setOpen(true)} className="btn-primary w-full px-6 py-3.5 text-[0.95rem]">
           {step === 'set' ? t('ms.cardSet') : t('ms.cardSeal')}
         </button>
+      )}
+      {(step === 'sealed' || step === 'missed') && (
+        <p className="glass-panel px-4 py-3 text-center text-[0.9rem] leading-relaxed text-haze-200">
+          <span className="font-semibold text-[color:var(--rz-lilac)]">
+            {t('ms.cardNextEyebrow', { date: day(cycle.nextNew) })}
+          </span>
+          {' · '}
+          {t('ms.cardNext', { sign: signLabel(cycle.nextSign, t) })}
+        </p>
       )}
       {list.length === 0 ? (
         <section className="glass-panel flex flex-col items-center gap-3 p-6 text-center">

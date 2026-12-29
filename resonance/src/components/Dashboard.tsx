@@ -316,7 +316,7 @@ export function Dashboard({
           <IntentionCard />
           <WeekCard onOpen={() => onOpen('week')} />
           <LetterCard onOpen={() => onOpen('letter')} />
-          <MoonStampCard />
+          <MoonStampCard onAlbum={() => onOpen('moonstamps')} />
           <SkySeasonCard onOpen={() => onOpen('badges')} />
         </div>
       </section>

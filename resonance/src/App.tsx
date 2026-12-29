@@ -65,11 +65,13 @@ function useNotificationSync() {
   const profile = useAppStore((s) => s.profile)
   const practiced = useAppStore((s) => s.sessionLog.filter((x) => x.completed).length)
   const covered = useAppStore((s) => s.streakGuard.covered)
+  // a new intention or seal changes the full-Moon notification's wording
+  const stamps = useAppStore((s) => s.extras.moonStamps)
   const day = useLocalDayKey()
   useEffect(() => {
     void syncNotifications(notifications, t)
     void syncWidget(t)
-  }, [notifications, t, profile, practiced, covered, day])
+  }, [notifications, t, profile, practiced, covered, stamps, day])
 }
 
 /** Once a day: spend the Moon Shield on a missed yesterday, or offer a relight. */

@@ -334,3 +334,13 @@ export const CHAKRA_BREATH: Record<ChakraKey, BreathPatternKey> = {
   'third-eye': 'nadi',
   crown: 'relax',
 }
+
+/**
+ * Reading texts say "{pattern} breathing ({ratio})". When the pattern's name
+ * already carries the count ("4·7·8 Relax"), drop the bracket so it does not
+ * read twice. Handles the full-width brackets used in Japanese and Chinese.
+ */
+export function dropRepeatedRatio(text: string, name: string, ratio: string): string {
+  if (!name.includes(ratio)) return text
+  return text.replace(` (${ratio})`, '').replace(`（${ratio}）`, '').replace(`(${ratio})`, '')
+}

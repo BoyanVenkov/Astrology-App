@@ -10,6 +10,7 @@ import { aspectNoteLabel } from './horoscope'
 import { loadReadingLibrary, lookupReading, type ReadingEntry, type ReadingLibrary } from './readings'
 import { practiceStreak, practicedToday } from './streak'
 import { localDayKey } from './timezone'
+import { moonCycle, moonNotifyTime, moonSignAt } from './moonStamps'
 import { track } from './analytics'
 import { useAppStore } from '../store/useAppStore'
 
@@ -170,22 +171,35 @@ function buildSchedule(
   }
 
   if (prefs.moonPhases) {
-    const phases = [0, 180]
+    // New Moon: time to set this cycle's intention (Moon Stamp).
+    // Full Moon: time to seal it, but only when an intention was set.
+    const stamps = state.extras.moonStamps
     let idx = 0
-    for (const deg of phases) {
-      let search = now
-      for (let i = 0; i < 2; i += 1) {
+    for (const deg of [0, 180]) {
+      // a phase late last night still has its 9:00 slot ahead
+      let search = new Date(now.getTime() - 16 * 60 * 60 * 1000)
+      let pushed = 0
+      for (let i = 0; i < 3 && pushed < 2; i += 1) {
         const hit = Astronomy.SearchMoonPhase(deg, search, 40)
         if (!hit) break
+        search = new Date(hit.date.getTime() + 24 * 60 * 60 * 1000)
+        const at = moonNotifyTime(hit.date)
+        if (at <= now) continue
+        const sign = signLabel(moonSignAt(hit.date), t)
+        let body = t('notif.newMoon.body')
+        if (deg === 180) {
+          const stamp = stamps[moonCycle(new Date(hit.date.getTime() + 60_000)).key]
+          body = stamp?.intention && !stamp.sealed ? t('notif.fullMoon.bodySeal') : t('notif.fullMoon.body')
+        }
         out.push({
           id: ID_MOON_PHASE + idx,
-          title: deg === 0 ? t('notif.newMoon.title') : t('notif.fullMoon.title'),
-          body: deg === 0 ? t('notif.newMoon.body') : t('notif.fullMoon.body'),
-          schedule: { at: new Date(hit.date.getTime() - 60 * 60 * 1000) },
+          title: deg === 0 ? t('notif.newMoon.title', { sign }) : t('notif.fullMoon.title', { sign }),
+          body,
+          schedule: { at },
           priority: 4,
         })
         idx += 1
-        search = new Date(hit.date.getTime() + 24 * 60 * 60 * 1000)
+        pushed += 1
       }
     }
   }

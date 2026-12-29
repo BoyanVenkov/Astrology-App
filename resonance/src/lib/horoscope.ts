@@ -8,7 +8,7 @@ import type {
 } from '../types/resonance'
 import type { Aspect } from './astrology'
 import type { BodyName, BodyPosition } from './ephemeris'
-import { BREATH_PATTERNS } from './breathwork'
+import { BREATH_PATTERNS, dropRepeatedRatio } from './breathwork'
 import { crystalName } from './crystals'
 import type { MessageKey } from './locales/en'
 import {
@@ -517,13 +517,18 @@ export function buildHoroscope(
 
   const pattern = BREATH_PATTERNS[suggestedPattern]
   const stones = reading.crystals.slice(0, 2).map((c) => crystalName(c.name, t))
-  const practice = t('horo.practice', {
-    hz: transit.recommendedFrequency,
-    focus,
-    pattern: breathName(suggestedPattern, t),
-    ratio: pattern.ratio,
-    stones: stones.join(t('horo.join.or')),
-  })
+  const patternName = breathName(suggestedPattern, t)
+  const practice = dropRepeatedRatio(
+    t('horo.practice', {
+      hz: transit.recommendedFrequency,
+      focus,
+      pattern: patternName,
+      ratio: pattern.ratio,
+      stones: stones.join(t('horo.join.or')),
+    }),
+    patternName,
+    pattern.ratio,
+  )
 
   return {
     greeting,

@@ -17,12 +17,35 @@ export interface MoonCycle {
   nextNew: Date
   /** Sign the new Moon fell in. */
   sign: string
+  /** Sign the next new Moon falls in (for the "coming up" card). */
+  nextSign: string
   /** intent = waxing (set an intention); lookback = waning (seal it). */
   phase: 'intent' | 'lookback'
 }
 
 const DAY = 86_400_000
 const cache = new Map<string, MoonCycle>()
+
+/** Sign of the Moon at a given moment (a new or full Moon). */
+export function moonSignAt(date: Date): string {
+  const lon = eclipticLongitude('Moon', date)
+  return SIGNS[Math.floor((((lon % 360) + 360) % 360) / 30)]
+}
+
+/**
+ * When a Moon-phase notification should fire: just after the exact phase, so
+ * the step it invites (set or seal) is already open when it is tapped, but
+ * never in the night. Before 9:00 it waits for 9:00; after 21:30 it waits
+ * for 9:00 the next morning. The window stays open for two weeks anyway.
+ */
+export function moonNotifyTime(exact: Date): Date {
+  const at = new Date(exact.getTime() + 5 * 60_000)
+  const morning = new Date(at.getFullYear(), at.getMonth(), at.getDate(), 9, 0)
+  if (at < morning) return morning
+  const late = new Date(at.getFullYear(), at.getMonth(), at.getDate(), 21, 30)
+  if (at > late) return new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1, 9, 0)
+  return at
+}
 
 /** The lunar cycle `now` falls in. */
 export function moonCycle(now: Date = new Date()): MoonCycle {
@@ -34,13 +57,13 @@ export function moonCycle(now: Date = new Date()): MoonCycle {
     const next = Astronomy.SearchMoonPhase(0, new Date(start.date.getTime() + DAY), 32)!
     if (next.date > now) {
       const full = Astronomy.SearchMoonPhase(180, start.date, 20)!
-      const lon = eclipticLongitude('Moon', start.date)
       const cycle: MoonCycle = {
         key: localDayKey(start.date),
         newMoon: start.date,
         fullMoon: full.date,
         nextNew: next.date,
-        sign: SIGNS[Math.floor((((lon % 360) + 360) % 360) / 30)],
+        sign: moonSignAt(start.date),
+        nextSign: moonSignAt(next.date),
         phase: now < full.date ? 'intent' : 'lookback',
       }
       cache.set(hour, cycle)
