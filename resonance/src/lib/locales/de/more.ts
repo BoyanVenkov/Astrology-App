@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Deine handgeschriebene Deutung und deine Serie, ohne die App zu öffnen.',
   'wid.add': 'Hinzufügen',
   'wid.manual': 'Startbildschirm lange drücken → Widgets → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'Für dich',
+  'dash.yourReading': 'Deine Deutung für heute',
+  'dash.generalReading': 'Der Tag allgemein',
+  'dash.addBirthTitle': 'Mach Resonance persönlich',
+  'dash.addBirthSub': 'Füge Geburtsdatum, -zeit und -ort hinzu. Deine Tagesdeutung, deine Transite und dein Chart werden ganz deine.',
+  'dash.addBirthCta': 'Geburtsdaten hinzufügen · 30 Sek.',
+  'you.segPath': 'Weg',
+  'you.segCollection': 'Sammlung',
+  'you.segProfile': 'Profil',
+  'sky.transitsNeedChart': 'Füge dein Chart hinzu, um deine Transite zu sehen',
+  'horo.weather.quietSky': 'Ein ruhiger Himmel heute – keine starken Spannungen zwischen den Planeten. Ein guter Tag für dein eigenes Tempo.',
+  'horo.weather.intenseSky': 'Mehrere Planeten stehen heute eng beieinander – vieles passiert auf einmal. Lass den Tag klären, was wirklich zählt.',
 }

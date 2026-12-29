@@ -16,10 +16,10 @@ export const chrome: Record<ChromeKey, string> = {
 
   /* ---- urambazaji ---- */
   'nav.today': 'Leo',
-  'nav.sky': 'Anga',
+  'nav.sky': 'Falaki',
   'nav.oracle': 'Mwaguzi',
   'nav.tarot': 'Tarot',
-  'nav.readings': 'Utabiri',
+  'nav.readings': 'Kadi',
   'pro.welcomeTitle': 'Karibu Resonance Pro',
   'pro.welcomeBody': 'Kila kitu sasa kiko wazi kwako — kila utabiri, kila zoezi, kila mtiririko. Asante kwa kuwa nasi tangu mwanzo kabisa.',
   'pro.welcomeCta': 'Anza',

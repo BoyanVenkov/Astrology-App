@@ -1,60 +1,38 @@
 import { useAppStore } from '../store/useAppStore'
-import { useLocaleTag, useT } from '../lib/i18n'
+import { useT } from '../lib/i18n'
 import { practiceStreak } from '../lib/streak'
-import { chakraColor } from '../lib/resonanceData'
-import { chakraName, levelTitle, nextName, usePath } from '../lib/usePath'
+import { chakraName, levelTitle, usePath } from '../lib/usePath'
 import { PathRing } from './PathRing'
 import { FlameIcon } from './icons'
 
 /**
- * The top of Today: your aura as an avatar inside the level ring, your title,
- * Light to the next level, Light earned today and the streak flame.
+ * The top of Today: your path as one quiet line, with no card around it.
+ * The level ring (your aura inside), your title, the level and chakra, Light
+ * earned today, and the streak flame. Tapping it opens Your Path.
  */
 export function PathBar({ onOpen }: { onOpen: () => void }) {
   const t = useT()
-  const tag = useLocaleTag()
-  const { level, light, todayLight } = usePath()
+  const { level, todayLight } = usePath()
   const sessionLog = useAppStore((s) => s.sessionLog)
   const covered = useAppStore((s) => s.streakGuard.covered)
   const streak = practiceStreak(sessionLog, covered)
-  const color = chakraColor(level.chakra)
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="glass-panel card-press animate-rise-in flex items-center gap-3.5 px-3.5 py-3 text-start"
+      className="card-press -mb-1 flex items-center gap-3 px-1 text-start"
     >
-      <PathRing size={58} progress={level.progress} chakra={level.chakra} />
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-serif text-[1.18rem] leading-tight text-gilded">
-            {levelTitle(level, t)}
-          </span>
-          <span className="text-[0.78rem] text-haze-300">
-            {t('path.levelOf', { n: level.index + 1, chakra: chakraName(level.chakra, t) })}
-          </span>
+      <PathRing size={40} progress={level.progress} chakra={level.chakra} />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate font-serif text-[1.05rem] text-gilded">
+          {levelTitle(level, t)}
         </span>
-        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-          <span
-            className="block h-full rounded-full"
-            style={{
-              width: `${Math.max(3, level.progress * 100)}%`,
-              background: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, var(--rz-gold)), ${color})`,
-              boxShadow: `0 0 10px ${color}`,
-              transition: 'width 900ms cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
-          />
-        </span>
-        <span className="mt-1.5 flex items-start justify-between gap-2 text-[0.74rem] leading-snug text-haze-400">
-          <span className="min-w-0">
-            {t('path.toNext', {
-              n: Math.max(0, level.next - light).toLocaleString(tag),
-              next: nextName(level, t),
-            })}
-          </span>
+        <span className="block truncate text-[0.75rem] text-haze-300">
+          {t('path.levelOf', { n: level.index + 1, chakra: chakraName(level.chakra, t) })}
           {todayLight > 0 && (
-            <span className="shrink-0 font-semibold text-[color:var(--rz-gold)]">
+            <span className="font-semibold text-[color:var(--rz-gold)]">
+              {' · '}
               {t('path.today', { n: todayLight })} ✦
             </span>
           )}
@@ -62,11 +40,11 @@ export function PathBar({ onOpen }: { onOpen: () => void }) {
       </span>
       {streak > 0 && (
         <span
-          className="flex shrink-0 flex-col items-center rounded-2xl px-2 py-1.5"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1"
           aria-label={t('path.streakN', { n: streak })}
         >
-          <FlameIcon className="h-6 w-6 text-[#ffb35c] drop-shadow-[0_0_8px_rgba(255,160,70,0.55)]" />
-          <span className="data text-[0.8rem] font-semibold text-[#ffd9a8]">{streak}</span>
+          <FlameIcon className="h-4 w-4 text-[#ffb35c]" />
+          <span className="data text-[0.85rem] font-semibold text-[#ffd9a8]">{streak}</span>
         </span>
       )}
     </button>

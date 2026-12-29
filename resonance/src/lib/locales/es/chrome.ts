@@ -16,10 +16,10 @@ export const chrome: Record<ChromeKey, string> = {
 
   /* ---- navegación ---- */
   'nav.today': 'Hoy',
-  'nav.sky': 'Cielo',
+  'nav.sky': 'Horóscopo',
   'nav.oracle': 'Oráculo',
   'nav.tarot': 'Tarot',
-  'nav.readings': 'Lecturas',
+  'nav.readings': 'Cartas',
   'pro.welcomeTitle': 'Te damos la bienvenida a Resonance Pro',
   'pro.welcomeBody': 'Ahora todo está abierto para ti: cada lectura, cada práctica, cada secuencia. Gracias por estar aquí desde el principio.',
   'pro.welcomeCta': 'Empezar',

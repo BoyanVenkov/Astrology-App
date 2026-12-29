@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'El yazısı yorumun ve serin, uygulamayı açmadan.',
   'wid.add': 'Ekle',
   'wid.manual': 'Ana ekrana uzun bas → Widget’lar → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'Sana özel',
+  'dash.yourReading': 'Bugünkü yorumun',
+  'dash.generalReading': 'Genel olarak bugün',
+  'dash.addBirthTitle': 'Resonance’ı kişiselleştir',
+  'dash.addBirthSub': 'Doğum tarihini, saatini ve yerini ekle. Günlük yorumun, transitlerin ve haritan tamamen sana ait olsun.',
+  'dash.addBirthCta': 'Doğum bilgilerini ekle · 30 sn',
+  'you.segPath': 'Yol',
+  'you.segCollection': 'Koleksiyon',
+  'you.segProfile': 'Profil',
+  'sky.transitsNeedChart': 'Transitlerini görmek için haritanı ekle',
+  'horo.weather.quietSky': 'Bugün sakin bir gökyüzü — gezegenler arasında güçlü bir çekişme yok. Kendi temponda ilerlemek için iyi bir gün.',
+  'horo.weather.intenseSky': 'Bugün birkaç gezegen sıkı bir dizilimde — birçok şey aynı anda oluyor. Neyin gerçekten önemli olduğunu gün göstersin.',
 }

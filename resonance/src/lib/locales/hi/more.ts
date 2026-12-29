@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'आपकी हाथ से लिखी रीडिंग और लगातार दिन, ऐप खोले बिना।',
   'wid.add': 'जोड़ें',
   'wid.manual': 'होम स्क्रीन को देर तक दबाएँ → विजेट → Resonance।',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'आपके लिए',
+  'dash.yourReading': 'आज की आपकी रीडिंग',
+  'dash.generalReading': 'आज का सामान्य हाल',
+  'dash.addBirthTitle': 'Resonance को अपना बनाइए',
+  'dash.addBirthSub': 'अपनी जन्म तिथि, समय और स्थान जोड़ें। आपकी दैनिक रीडिंग, गोचर और कुंडली पूरी तरह आपकी हो जाएँगी।',
+  'dash.addBirthCta': 'जन्म विवरण जोड़ें · 30 सेकंड',
+  'you.segPath': 'पथ',
+  'you.segCollection': 'संग्रह',
+  'you.segProfile': 'प्रोफ़ाइल',
+  'sky.transitsNeedChart': 'अपने गोचर देखने के लिए अपनी कुंडली जोड़ें',
+  'horo.weather.quietSky': 'आज आकाश शांत है — ग्रहों के बीच कोई तेज़ खिंचाव नहीं। अपनी गति से चलने के लिए अच्छा दिन।',
+  'horo.weather.intenseSky': 'आज कई ग्रह बहुत पास-पास हैं — एक साथ बहुत कुछ हो रहा है। दिन को साफ़ करने दें कि सच में क्या मायने रखता है।',
 }

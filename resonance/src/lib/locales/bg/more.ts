@@ -192,4 +192,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Ръчно написаното ти четене и поредицата, без да отваряш апа.',
   'wid.add': 'Добави',
   'wid.manual': 'Задръж пръст върху началния екран → Уиджети → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'За теб',
+  'dash.yourReading': 'Твоето четене днес',
+  'dash.generalReading': 'Денят като цяло',
+  'dash.addBirthTitle': 'Направи Резонанс личен',
+  'dash.addBirthSub': 'Добави дата, час и място на раждане. Дневното четене, транзитите и картата стават твои.',
+  'dash.addBirthCta': 'Добави рождени данни · 30 сек',
+  'you.segPath': 'Път',
+  'you.segCollection': 'Колекция',
+  'you.segProfile': 'Профил',
+  'sky.transitsNeedChart': 'Добави картата си, за да видиш своите транзити',
+  'horo.weather.quietSky': 'Тихо небе днес — планетите не се дърпат силно една друга. Добър ден за собствено темпо.',
+  'horo.weather.intenseSky': 'Няколко планети се подреждат плътно днес — много неща се случват наведнъж. Остави деня да изясни кое наистина има значение.',
 }

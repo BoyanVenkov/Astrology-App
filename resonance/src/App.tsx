@@ -398,7 +398,6 @@ function App() {
             onUpgrade={openPaywall}
             onTab={goTab}
             onOpen={openSub}
-            onChakras={() => push('chakras')}
           />
         )}
         {sub === null && tab === 'sky' && (

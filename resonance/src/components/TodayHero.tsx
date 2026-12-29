@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import heroWide from '../assets/art/hero-today-wide.webp'
 import heroTall from '../assets/art/hero-today-tall.webp'
 
@@ -9,8 +9,6 @@ interface TodayHeroProps {
   headline: string
   /** Glyphs of the day's actual players (transiting body, its sign, its target). */
   glyphs: string[]
-  /** The mantra plate, set over the Moon. */
-  mantra?: ReactNode
 }
 
 /** unit four-pointed star (same shape as the tab backdrops), points at ±12 */
@@ -65,7 +63,6 @@ export function TodayHero({
   greeting,
   headline,
   glyphs,
-  mantra,
 }: TodayHeroProps) {
   const ref = useRef<HTMLElement>(null)
   const [onScreen, setOnScreen] = useState(true)
@@ -87,7 +84,7 @@ export function TodayHero({
         <img
           src={heroTall}
           alt=""
-          className="animate-ken-burns absolute inset-0 h-full w-full object-cover object-[50%_42%] md:hidden"
+          className="animate-ken-burns absolute inset-0 h-full w-full object-cover object-[50%_30%] md:hidden"
         />
         <img
           src={heroWide}
@@ -177,9 +174,9 @@ export function TodayHero({
       </div>
 
       {/* ---- the type ---- */}
-      {/* the mantra plate rides the Moon's lower half and stops just above the
-          meditator's head — the figure stays the focal point at the bottom */}
-      <div className="relative flex min-h-[40rem] flex-col items-center px-5 pb-[10.5rem] pt-9 text-center md:min-h-[34rem] md:px-10 md:pb-[6.5rem] md:pt-10 lg:min-h-[38rem] lg:pb-[7.5rem] lg:pt-12">
+      {/* a compact plate: date, greeting and the day's focus over the Moon, so the
+          day's reading sits on the first screen (the mantra closes Today instead) */}
+      <div className="relative flex min-h-[15.5rem] flex-col items-center px-5 pb-6 pt-7 text-center md:min-h-[19rem] md:px-10 md:pb-8 md:pt-9 lg:min-h-[21rem] lg:pt-10">
         <p
           className="text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--rz-gold)]"
           style={{ textShadow: '0 0 18px rgba(0,0,0,0.9)' }}
@@ -203,9 +200,6 @@ export function TodayHero({
           {headline}
         </p>
 
-        <div className="flex w-full flex-1 items-end justify-center pt-6">
-          {mantra}
-        </div>
       </div>
     </section>
   )

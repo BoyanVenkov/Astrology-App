@@ -190,6 +190,20 @@ export const more = {
   'wid.rowSub': 'Your hand-written reading and streak, without opening the app.',
   'wid.add': 'Add',
   'wid.manual': 'Long-press your home screen → Widgets → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'For you',
+  'dash.yourReading': 'Your reading today',
+  'dash.generalReading': 'Today in general',
+  'dash.addBirthTitle': 'Make Resonance about you',
+  'dash.addBirthSub': 'Add your birth date, time and place. Your daily reading, transits and chart become yours.',
+  'dash.addBirthCta': 'Add birth details · 30 sec',
+  'you.segPath': 'Path',
+  'you.segCollection': 'Collection',
+  'you.segProfile': 'Profile',
+  'sky.transitsNeedChart': 'Add your chart to see your transits',
+  'horo.weather.quietSky': 'A quiet sky today — no strong pulls between the planets. A good day to set your own pace.',
+  'horo.weather.intenseSky': 'Several planets line up tightly today — a lot happens at once. Let the day clarify what actually matters.',
 } as const
 
 export type MoreKey = keyof typeof more

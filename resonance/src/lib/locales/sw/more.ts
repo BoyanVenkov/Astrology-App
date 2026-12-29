@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Tafsiri yako iliyoandikwa kwa mkono na mfululizo wako, bila kufungua programu.',
   'wid.add': 'Ongeza',
   'wid.manual': 'Bonyeza kwa muda skrini ya nyumbani → Wijeti → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'Kwa ajili yako',
+  'dash.yourReading': 'Usomaji wako wa leo',
+  'dash.generalReading': 'Leo kwa ujumla',
+  'dash.addBirthTitle': 'Fanya Resonance iwe yako',
+  'dash.addBirthSub': 'Ongeza tarehe, saa na mahali ulipozaliwa. Usomaji wako wa kila siku, mipito na chati yako vinakuwa vyako.',
+  'dash.addBirthCta': 'Ongeza taarifa za kuzaliwa · sek 30',
+  'you.segPath': 'Njia',
+  'you.segCollection': 'Mkusanyiko',
+  'you.segProfile': 'Wasifu',
+  'sky.transitsNeedChart': 'Ongeza chati yako ili uone mipito yako',
+  'horo.weather.quietSky': 'Anga tulivu leo — hakuna mvutano mkubwa kati ya sayari. Siku nzuri ya kwenda kwa kasi yako mwenyewe.',
+  'horo.weather.intenseSky': 'Sayari kadhaa zimekaribiana sana leo — mengi yanatokea kwa wakati mmoja. Acha siku ikuonyeshe kilicho muhimu kweli.',
 }

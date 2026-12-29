@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Din handskrivna tolkning och din svit, utan att öppna appen.',
   'wid.add': 'Lägg till',
   'wid.manual': 'Tryck länge på hemskärmen → Widgetar → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'För dig',
+  'dash.yourReading': 'Din läsning i dag',
+  'dash.generalReading': 'Dagen i stort',
+  'dash.addBirthTitle': 'Gör Resonance personligt',
+  'dash.addBirthSub': 'Lägg till födelsedatum, tid och plats. Din dagliga läsning, dina transiter och din karta blir dina egna.',
+  'dash.addBirthCta': 'Lägg till födelsedata · 30 sek',
+  'you.segPath': 'Väg',
+  'you.segCollection': 'Samling',
+  'you.segProfile': 'Profil',
+  'sky.transitsNeedChart': 'Lägg till din karta för att se dina transiter',
+  'horo.weather.quietSky': 'En lugn himmel i dag – inga starka dragningar mellan planeterna. En bra dag att gå i din egen takt.',
+  'horo.weather.intenseSky': 'Flera planeter står tätt i dag – mycket händer på en gång. Låt dagen klargöra vad som verkligen spelar roll.',
 }

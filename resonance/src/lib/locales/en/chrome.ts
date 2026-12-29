@@ -15,10 +15,10 @@ export const chrome = {
 
   /* ---- navigation ---- */
   'nav.today': 'Today',
-  'nav.sky': 'Sky',
+  'nav.sky': 'Horoscope',
   'nav.oracle': 'Oracle',
   'nav.tarot': 'Tarot',
-  'nav.readings': 'Readings',
+  'nav.readings': 'Cards',
   'pro.welcomeTitle': 'Welcome to Resonance Pro',
   'pro.welcomeBody': 'Everything is open to you now — every reading, every practice, every flow. Thank you for being here at the very beginning.',
   'pro.welcomeCta': 'Begin',

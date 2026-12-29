@@ -205,9 +205,11 @@ export function buildQuickHoroscope(
   const balance = balanceOf(aspects)
   const tight = aspects.filter((a) => a.exactness > 0.55).length
 
+  // without a birth chart the contacts are planet-to-planet, so the two lines
+  // that talk about "your chart" get sky-only versions
   let weather: string
   if (balance === 'quiet') {
-    weather = t('horo.weather.quiet')
+    weather = t(hasNatal ? 'horo.weather.quiet' : 'horo.weather.quietSky')
   } else if (balance === 'supportive') {
     weather = t('horo.weather.supportive')
   } else if (balance === 'friction') {
@@ -220,7 +222,7 @@ export function buildQuickHoroscope(
         })
       : t('horo.weather.friction')
   } else if (balance === 'intense') {
-    weather = t('horo.weather.neutral')
+    weather = t(hasNatal ? 'horo.weather.neutral' : 'horo.weather.intenseSky')
   } else {
     weather = t('horo.weather.mixed')
   }

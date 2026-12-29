@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Ta lecture écrite à la main et ta série, sans ouvrir l’appli.',
   'wid.add': 'Ajouter',
   'wid.manual': 'Appui long sur l’écran d’accueil → Widgets → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'Pour toi',
+  'dash.yourReading': 'Ta lecture du jour',
+  'dash.generalReading': 'La journée en général',
+  'dash.addBirthTitle': 'Rends Resonance personnel',
+  'dash.addBirthSub': 'Ajoute ta date, ton heure et ton lieu de naissance. Ta lecture du jour, tes transits et ton thème deviennent vraiment les tiens.',
+  'dash.addBirthCta': 'Ajouter mes données de naissance · 30 s',
+  'you.segPath': 'Chemin',
+  'you.segCollection': 'Collection',
+  'you.segProfile': 'Profil',
+  'sky.transitsNeedChart': 'Ajoute ton thème pour voir tes transits',
+  'horo.weather.quietSky': 'Un ciel calme aujourd’hui : aucune forte tension entre les planètes. Une bonne journée pour avancer à ton rythme.',
+  'horo.weather.intenseSky': 'Plusieurs planètes s’alignent de près aujourd’hui : beaucoup de choses arrivent en même temps. Laisse la journée clarifier ce qui compte vraiment.',
 }

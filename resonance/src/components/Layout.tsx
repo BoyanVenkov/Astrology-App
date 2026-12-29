@@ -213,7 +213,7 @@ function BottomTab({
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className="card-press relative flex min-h-[3.4rem] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl px-1 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors"
+      className="card-press relative flex min-h-[3.4rem] flex-1 flex-col items-center justify-center gap-[3px] rounded-xl px-1 py-1.5 text-[11.5px] font-semibold tracking-[0.01em] transition-colors"
       style={{ color: active ? 'var(--rz-gold)' : 'rgba(193,203,228,0.94)' }}
     >
       <span
@@ -669,7 +669,7 @@ export function Layout({
               />
               <span
                 aria-hidden
-                className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[color:var(--rz-gold)]"
+                className="mt-1 text-[11.5px] font-semibold tracking-[0.01em] text-[color:var(--rz-gold)]"
               >
                 {t('nav.secPractice')}
               </span>

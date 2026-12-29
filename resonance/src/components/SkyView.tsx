@@ -102,9 +102,11 @@ export function SkyView({
           art={artTransits}
           title={t('sky.tileTransits')}
           sub={
-            aspects.length > 0
-              ? t('sky.transitsCount', { n: aspects.length })
-              : t('sky.transitsEmpty')
+            !hasNatal
+              ? t('sky.transitsNeedChart')
+              : aspects.length > 0
+                ? t('sky.transitsCount', { n: aspects.length })
+                : t('sky.transitsEmpty')
           }
           onClick={onOpenTransits}
         />

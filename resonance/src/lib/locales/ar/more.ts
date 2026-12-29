@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'قراءتك المكتوبة يدويًا وسلسلتك، دون فتح التطبيق.',
   'wid.add': 'إضافة',
   'wid.manual': 'اضغط مطولًا على الشاشة الرئيسية ← الأدوات ← Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'لك',
+  'dash.yourReading': 'قراءتك اليوم',
+  'dash.generalReading': 'اليوم بشكل عام',
+  'dash.addBirthTitle': 'اجعل Resonance خاصًا بك',
+  'dash.addBirthSub': 'أضف تاريخ ووقت ومكان ميلادك. تصبح قراءتك اليومية وعبوراتك وخريطتك خاصة بك.',
+  'dash.addBirthCta': 'أضف بيانات الميلاد · 30 ثانية',
+  'you.segPath': 'المسار',
+  'you.segCollection': 'المجموعة',
+  'you.segProfile': 'الملف الشخصي',
+  'sky.transitsNeedChart': 'أضف خريطتك لترى عبوراتك',
+  'horo.weather.quietSky': 'سماء هادئة اليوم — لا شدّ قويًا بين الكواكب. يوم جيد لتمضي بإيقاعك الخاص.',
+  'horo.weather.intenseSky': 'عدة كواكب تصطف بشكل متقارب اليوم — يحدث الكثير دفعة واحدة. دع اليوم يوضّح ما يهم حقًا.',
 }

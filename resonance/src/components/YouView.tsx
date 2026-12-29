@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { computeAura } from '../lib/aura'
 import { moodLabel, signLabel, useLocaleTag, useT, type TFn } from '../lib/i18n'
@@ -43,6 +43,9 @@ interface YouViewProps {
   /** Open the practice picker (for the practice quests). */
   onPractice?: () => void
 }
+
+type YouSection = 'path' | 'collection' | 'profile'
+const SEG_KEY = 'rz-you-section'
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -555,6 +558,16 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
   const updateNotif = useAppStore((s) => s.updateNotificationPrefs)
   const { isPro } = useEntitlements()
   const { level, light } = usePath()
+  // which of the three sections is open — kept for the session, so coming back
+  // from the journal or a collection lands where you were
+  const [seg, setSegState] = useState<YouSection>(() => {
+    const saved = sessionStorage.getItem(SEG_KEY)
+    return saved === 'collection' || saved === 'profile' ? saved : 'path'
+  })
+  const setSeg = (k: YouSection) => {
+    sessionStorage.setItem(SEG_KEY, k)
+    setSegState(k)
+  }
 
   const focus = chakra?.key ?? transit?.resonantChakra ?? 'heart'
   const aura = computeAura(focus, sessionLog, moodLog, covered)
@@ -588,6 +601,31 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
       {/* ---- title (settings live behind the header's gear) ---- */}
       <h1 className="px-1 font-serif text-[1.9rem] leading-tight text-gilded">{t('path.yourPath')}</h1>
 
+      {/* three sections instead of one long page: Path · Collection · Profile */}
+      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-full bg-[rgba(10,15,36,0.88)] p-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
+        {([
+          ['path', t('you.segPath')],
+          ['collection', t('you.segCollection')],
+          ['profile', t('you.segProfile')],
+        ] as const).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={seg === k}
+            onClick={() => setSeg(k)}
+            className={`rounded-full py-2.5 text-[0.92rem] font-semibold transition ${
+              seg === k
+                ? 'bg-[rgba(232,194,116,0.16)] text-[color:var(--rz-gold-hi)] shadow-[inset_0_0_0_1px_rgba(232,194,116,0.45)]'
+                : 'text-haze-300'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {seg === 'path' && (<>
       {/* ---- the path: aura avatar, level, title, Light ---- */}
       <section
         className="glass-panel glass-gold animate-bloom-in relative flex flex-col items-center overflow-hidden px-5 pb-5 pt-6 text-center"
@@ -654,7 +692,9 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
         }}
       />
 
-      <CollectionTiles onOpen={onOpen} />
+      </>)}
+      {seg === 'collection' && <CollectionTiles onOpen={onOpen} />}
+      {seg === 'profile' && (<>
 
       <MoodPatternsPanel onUpgrade={onUpgrade} onCheckIn={() => onOpen('mood')} />
 
@@ -756,6 +796,7 @@ export function YouView({ onOpen, onUpgrade, onAuth, onCards, onPractice }: YouV
           />
         )}
       </Group>
+      </>)}
     </div>
   )
 }

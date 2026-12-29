@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': '无需打开应用，就能看到手写解读和连续天数。',
   'wid.add': '添加',
   'wid.manual': '长按主屏幕 → 小组件 → Resonance。',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': '为你推荐',
+  'dash.yourReading': '你今天的解读',
+  'dash.generalReading': '今日概况',
+  'dash.addBirthTitle': '让 Resonance 更懂你',
+  'dash.addBirthSub': '添加出生日期、时间和地点，每日解读、行运和星盘都会变成专属于你的。',
+  'dash.addBirthCta': '添加出生信息 · 30 秒',
+  'you.segPath': '道路',
+  'you.segCollection': '收藏',
+  'you.segProfile': '资料',
+  'sky.transitsNeedChart': '添加你的星盘，查看你的行运',
+  'horo.weather.quietSky': '今天天空平静——行星之间没有强烈的牵引。适合按自己的节奏前进。',
+  'horo.weather.intenseSky': '今天几颗行星紧密相连——很多事同时发生。让这一天帮你看清真正重要的事。',
 }

@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'Sua leitura escrita à mão e sua sequência, sem abrir o app.',
   'wid.add': 'Adicionar',
   'wid.manual': 'Toque e segure a tela inicial → Widgets → Resonance.',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'Para você',
+  'dash.yourReading': 'Sua leitura de hoje',
+  'dash.generalReading': 'O dia em geral',
+  'dash.addBirthTitle': 'Deixe o Resonance com a sua cara',
+  'dash.addBirthSub': 'Adicione data, hora e local de nascimento. Sua leitura diária, seus trânsitos e seu mapa passam a ser seus.',
+  'dash.addBirthCta': 'Adicionar dados de nascimento · 30 s',
+  'you.segPath': 'Caminho',
+  'you.segCollection': 'Coleção',
+  'you.segProfile': 'Perfil',
+  'sky.transitsNeedChart': 'Adicione seu mapa para ver seus trânsitos',
+  'horo.weather.quietSky': 'Um céu tranquilo hoje — nenhuma tensão forte entre os planetas. Um bom dia para seguir no seu ritmo.',
+  'horo.weather.intenseSky': 'Vários planetas se alinham de perto hoje — muita coisa acontece de uma vez. Deixe o dia mostrar o que realmente importa.',
 }

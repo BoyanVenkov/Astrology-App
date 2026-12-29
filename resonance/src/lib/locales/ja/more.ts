@@ -177,4 +177,18 @@ export const more: Record<MoreKey, string> = {
   'wid.rowSub': 'アプリを開かずに、手書きのリーディングと連続記録を。',
   'wid.add': '追加',
   'wid.manual': 'ホーム画面を長押し → ウィジェット → Resonance。',
+
+  /* ---- the new menu: Today's order, You's three sections, no-chart copy ---- */
+  'dash.forYou': 'あなたへ',
+  'dash.yourReading': '今日のあなたのリーディング',
+  'dash.generalReading': '今日の全体運',
+  'dash.addBirthTitle': 'Resonanceをあなた専用に',
+  'dash.addBirthSub': '生年月日・出生時刻・出生地を追加すると、毎日のリーディング、トランジット、ホロスコープがあなただけのものになります。',
+  'dash.addBirthCta': '出生情報を追加 · 30秒',
+  'you.segPath': '道のり',
+  'you.segCollection': 'コレクション',
+  'you.segProfile': 'プロフィール',
+  'sky.transitsNeedChart': 'ホロスコープを追加すると、あなたのトランジットが見られます',
+  'horo.weather.quietSky': '今日は穏やかな空。惑星同士の強い引っ張り合いはありません。自分のペースで進むのにいい日です。',
+  'horo.weather.intenseSky': '今日はいくつもの惑星がぴったり重なっています。一度にたくさんのことが起こる日。本当に大切なことを、一日が教えてくれます。',
 }
