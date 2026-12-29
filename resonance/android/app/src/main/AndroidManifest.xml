@@ -60,7 +60,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- @capacitor/geolocation declares nothing itself — required for
-         Geolocation.getCurrentPosition() (live sky/local sunrise-sunset). -->
+         Geolocation.getCurrentPosition() (live sky/local sunrise-sunset).
+         Approximate (coarse) location only: city-level accuracy is all the
+         astrology needs, and Play's location policy (Jan 2027) requires the
+         minimum scope. Without FINE declared, the plugin asks for coarse. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>
