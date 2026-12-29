@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { signLabel, useLocaleTag, useT } from '../lib/i18n'
 import type { MessageKey } from '../lib/locales/en'
@@ -285,6 +285,64 @@ export function MoonStampCard({ onAlbum }: { onAlbum?: () => void }) {
   )
 }
 
+/** One lunar phase as a small disc: the steps of the ritual, drawn. */
+function PhaseDot({ phase }: { phase: 'new' | 'waxing' | 'full' }) {
+  const background =
+    phase === 'new'
+      ? 'radial-gradient(circle at 35% 30%, #262b4a, #0a0c1c 70%)'
+      : phase === 'waxing'
+        ? 'linear-gradient(90deg, #0d1028 50%, #f3ead2 50%)'
+        : 'radial-gradient(circle at 38% 32%, #fffaf0, #e9dcc0 55%, #b9a98a 100%)'
+  return (
+    <span
+      aria-hidden
+      className="h-7 w-7 shrink-0 rounded-full"
+      style={{
+        background,
+        border: '1px solid rgba(205,214,255,0.3)',
+        boxShadow: phase === 'full' ? '0 0 14px rgba(255,244,214,0.45)' : undefined,
+      }}
+    />
+  )
+}
+
+/** The ritual in four lines, always at the top of the album. */
+function HowItWorks({ sign }: { sign: string }) {
+  const t = useT()
+  const steps: { key: MessageKey; icon: ReactNode }[] = [
+    { key: 'ms.how1', icon: <PhaseDot phase="new" /> },
+    { key: 'ms.how2', icon: <PhaseDot phase="waxing" /> },
+    { key: 'ms.how3', icon: <PhaseDot phase="full" /> },
+    { key: 'ms.how4', icon: <StampArt stamp={{ sealed: 'how' } as MoonStamp} sign={sign} size={28} /> },
+  ]
+  return (
+    <section className="glass-panel p-5">
+      <p className="eyebrow-hue">{t('ms.howTitle')}</p>
+      <ol className="mt-3 flex flex-col gap-3">
+        {steps.map(({ key, icon }) => {
+          const [head, ...rest] = t(key).split(/:\s|：/)
+          return (
+            <li key={key} className="flex items-center gap-3.5">
+              <span className="grid w-8 shrink-0 place-items-center">{icon}</span>
+              <span className="text-[0.92rem] leading-snug text-haze-200">
+                {rest.length > 0 ? (
+                  <>
+                    <span className="font-semibold text-[color:var(--rz-ivory)]">{head}</span>
+                    {' · '}
+                    {rest.join(': ')}
+                  </>
+                ) : (
+                  head
+                )}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 /** The album: every cycle you took part in, newest first. */
 export function MoonStampsScreen({ onBack }: { onBack: () => void }) {
   const t = useT()
@@ -303,6 +361,7 @@ export function MoonStampsScreen({ onBack }: { onBack: () => void }) {
       subtitle={t('ms.sub', { n: sealed })}
       onBack={onBack}
     >
+      <HowItWorks sign={cycle.sign} />
       {(step === 'set' || step === 'seal') && (
         <button type="button" onClick={() => setOpen(true)} className="btn-primary w-full px-6 py-3.5 text-[0.95rem]">
           {step === 'set' ? t('ms.cardSet') : t('ms.cardSeal')}
@@ -319,8 +378,13 @@ export function MoonStampsScreen({ onBack }: { onBack: () => void }) {
       )}
       {list.length === 0 ? (
         <section className="glass-panel flex flex-col items-center gap-3 p-6 text-center">
-          <StampArt sign={cycle.sign} size={84} />
-          <p className="max-w-[30ch] text-[0.92rem] leading-relaxed text-haze-200">{t('ms.empty')}</p>
+          {/* the slot the next stamp will fill: this cycle's, or the next one's once this one is gone */}
+          <StampArt
+            stamp={stamps[cycle.key]}
+            sign={step === 'sealed' || step === 'missed' ? cycle.nextSign : cycle.sign}
+            size={84}
+          />
+          <p className="max-w-[30ch] text-[0.92rem] leading-relaxed text-haze-200">{t('ms.emptySlot')}</p>
         </section>
       ) : (
         <ul className="flex flex-col gap-2.5">
