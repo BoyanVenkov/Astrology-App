@@ -293,13 +293,14 @@
     <p class="eyebrow">Privacy Policy</p>
     <h1>How Resonance handles your data</h1>
     <p class="dek">Resonance works fully without an account. This page explains exactly what we collect if you choose to sign in, why, and how to remove it.</p>
-    <p class="meta mono"><span>Effective September 22, 2026</span><span>·</span><span>Resonance, an independent app</span></p>
+    <p class="meta mono"><span>Updated December 29, 2026</span><span>·</span><span>Resonance, an independent app</span></p>
   </div>
 
   <div class="callout">
     <p class="eyebrow">In short</p>
     <ul>
-      <li>No ads, no analytics, no tracking SDKs of any kind.</li>
+      <li>No ads, no advertising identifiers, no third-party analytics or tracking SDKs.</li>
+      <li>The app counts anonymous usage (which features get opened) in our own database, tied to a random install ID, never to you. You can switch it off in Settings.</li>
       <li>Your chart, journal, and check-ins stay on your device unless you sign in.</li>
       <li>Signing in is optional, reversible, and only ever backs up what's already yours.</li>
       <li>The optional AI Horoscope feature sends your chart data for that one reading to Anthropic (maker of Claude) — nothing else about you is shared with them.</li>
@@ -340,13 +341,15 @@
     <p>If you subscribe to Resonance Pro, Google Play handles your payment directly — we never see or store your card details. Our subscription-management partner, RevenueCat, receives your purchase and subscription status (not your payment details) so the app knows your entitlement is active.</p>
     <h3>AI Horoscope (optional, Resonance Pro)</h3>
     <p>If you use the AI Horoscope feature, the astrological facts Resonance has already computed from your chart — today's transits, active aspects, your chakra focus, your birth date/time/place, and your language and gender preference if you've set one — are sent to <strong>Anthropic</strong>, the maker of Claude, solely to generate that one personalised reading, each time you request it. We do not send your name, email address, or account identifier to Anthropic as part of that request. This only happens when you actively tap to request a reading — never automatically or in the background. The generated text is shown to you and cached only on your device; we don't keep a copy of it on our servers. Anthropic processes this data under its own privacy policy, available at <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">anthropic.com/legal/privacy</a>.</p>
+    <h3>Anonymous usage stats</h3>
+    <p>To learn which features people actually use, the Android app records simple events, such as &ldquo;opened the Horoscope tab&rdquo; or &ldquo;finished a 10-minute meditation&rdquo;, together with the app version, your app language, the time, and a random ID created when the app is installed. These events are never linked to your account, name, email, birth details, or location, and they are stored in our own database on Supabase, not with any analytics company. You can turn this off anytime in <strong>Settings &rarr; &ldquo;Anonymous usage stats.&rdquo;</strong></p>
     <h3>What we don't collect</h3>
-    <p>No analytics SDKs, no advertising identifiers, no third-party trackers. We don't sell, rent, or share your data with advertisers — there simply isn't a pipe for it to travel through.</p>
+    <p>No third-party analytics SDKs, no advertising identifiers, no third-party trackers. We don't sell, rent, or share your data with advertisers — there simply isn't a pipe for it to travel through.</p>
   </section>
 
   <section class="doc-section" id="p2">
     <h2><span class="n">02</span> How we use your information</h2>
-    <p>To calculate your readings, personalize your daily practice, remember your preferences, keep your data backed up if you sign in, process your subscription, and respond if you contact us. Nothing more.</p>
+    <p>To calculate your readings, personalize your daily practice, remember your preferences, keep your data backed up if you sign in, process your subscription, understand which features are used (from the anonymous usage stats above) so we can improve the app, and respond if you contact us. Nothing more.</p>
   </section>
 
   <section class="doc-section" id="p3">
@@ -354,6 +357,7 @@
     <ul>
       <li><strong>On your device</strong>, always — the primary copy of your data, whether or not you sign in.</li>
       <li><strong>In the cloud</strong>, only if you sign in — hosted on Supabase, with row-level security so only your own account can read your own data.</li>
+      <li><strong>Anonymous usage stats</strong> are also stored on Supabase, under the random install ID only. The app can add events but can't read them back.</li>
       <li><strong>Payments</strong> run through Google Play Billing; <strong>subscription status</strong> through RevenueCat. Neither shares your data with us beyond what's described above.</li>
       <li><strong>AI-generated readings</strong> are produced by sending the chart facts described above to Anthropic, per request, solely to generate that reading. Anthropic is not otherwise given access to your account.</li>
     </ul>
@@ -369,6 +373,7 @@
     <ul>
       <li>Use the app with no account at all — your data stays on your device only.</li>
       <li>Sign in to back it up — undo this anytime by signing out.</li>
+      <li>Turn anonymous usage stats off anytime in Settings.</li>
       <li>Delete your account and all associated cloud data anytime (see below).</li>
       <li>Uninstall the app to remove everything stored on your device.</li>
     </ul>
